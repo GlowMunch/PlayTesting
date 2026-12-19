@@ -1,12 +1,15 @@
 import { arrayUtils } from "../ArrayUtils";
+import { AtomicObject } from "../Basic Types/AtomicObject";
 import { Events } from "../Events";
 import { registerStart } from "../RegisterStart";
 
 
-export class Socket {
+export class Socket extends AtomicObject {
   public id: number;
 
   constructor() {
+    super();
+
     this.id = Godot.networking.socket.create();
 
     sockets.push(this);

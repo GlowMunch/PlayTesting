@@ -1,10 +1,11 @@
+import { AtomicObject } from "./AtomicObject";
 import { Vector3 } from "./Vector3";
 
 
 const quaternionEpsilon = 0.000001;
 
 
-export class Quaternion {
+export class Quaternion extends AtomicObject {
   public x: number;
   public y: number;
   public z: number;
@@ -12,6 +13,8 @@ export class Quaternion {
 
 
   constructor(x: number = 0, y: number = 0, z: number = 0, w: number = 0) {
+    super();
+
     this.x = x;
     this.y = y;
     this.z = z;

@@ -1,15 +1,19 @@
+import { MathUtils } from "../MathUtils";
+import { AtomicObject } from "./AtomicObject";
 
 
 const vector3Epsilon = 0.000001;
 
 
-export class Vector3 {
+export class Vector3 extends AtomicObject {
   public x: number;
   public y: number;
   public z: number;
 
 
   constructor(x: number = 0, y: number = 0, z: number = 0) {
+    super();
+
     this.x = x;
     this.y = y;
     this.z = z;
@@ -92,13 +96,7 @@ export class Vector3 {
   }
 
   lerp(v2: Vector3, percent: number): Vector3 {
-    if (percent < 0) percent = 0;
-    if (percent > 1) percent = 1;
-    return new Vector3(
-      this.x + (v2.x - this.x) * percent,
-      this.y + (v2.y - this.y) * percent,
-      this.z + (v2.z - this.z) * percent
-    );
+    return new Vector3(MathUtils.lerp(this.x, v2.x, percent), MathUtils.lerp(this.y, v2.y, percent), MathUtils.lerp(this.z, v2.z, percent));
   }
 
   toArray(): number[] {

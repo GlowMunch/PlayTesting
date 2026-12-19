@@ -107,7 +107,9 @@ function getHeartParticlesProperties(): Partial<ParticlesProperties> {
     gravity: Vector3.moonGravity,
     spread: 4,
 
-    transformAlign: 'Billboard',
+    transformAlign: {
+      type: 'Billboard',
+    },
   }
 }
 
@@ -124,10 +126,10 @@ function getSmokeParticlesProperties(color: Color | undefined): Partial<Particle
 
     randomness: 0.6,
 
-    amount: 25,
-    lifetimeInSeconds: 3.0,
+    amount: 40,
+    lifetimeInSeconds: 5.0,
     speedScale: 0.8,
-    scaleMin: 0.6,
+    scaleMin: 0.3,
     scaleMax: 1,
 
     initialVelocityMin: 0.25,
@@ -135,7 +137,9 @@ function getSmokeParticlesProperties(color: Color | undefined): Partial<Particle
     gravity: new Vector3(0, 0.15, 0),
     spread: 25,
 
-    transformAlign: 'Billboard',
+    transformAlign: {
+      type: 'Billboard',
+    },
   }
 }
 
@@ -159,8 +163,9 @@ function getExplosionParticlesProperties(color: Color): Partial<ParticlesPropert
     scaleMin: 0.08,
     scaleMax: 0.3,
 
-    initialVelocityMin: 0.25,
-    initialVelocityMax: 1,
+    initialVelocityMin: 0.75,
+    initialVelocityMax: 6,
+    direction: Vector3.up,
     gravity: Vector3.earthGravity,
     spread: 45,
   }
@@ -219,8 +224,6 @@ function getRainParticlesProperties(color: Color | undefined): Partial<Particles
     gravity: new Vector3(0, -25.0, 0),
     direction: Vector3.down,
     spread: 2,
-
-    transformAlign: 'AlignToVelocity',
   }
 }
 

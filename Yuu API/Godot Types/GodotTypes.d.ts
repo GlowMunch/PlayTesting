@@ -38,6 +38,33 @@ type ParticlesEmissionShape = 'Point' | 'Sphere' | 'Sphere Surface' | 'Box' | 'R
  *  */
 type ParticlesTransformAlignment = 'Disabled' | 'Billboard' | 'AlignToVelocity' | 'BillboardAlignToVelocity' | 'LocalBillboard';
 
+/**
+ * In UI: the viewport's rendering frequency. Note: You likely do not need to use or change these settings: defaulted to `WhenVisible`.
+ * - Always: renders every single frame (regardless of visibility). Use this when you need continuous updates even if the texture is hidden or used strictly in background shaders.
+ * - Disabled: the viewport does not update, leaving the texture frozen.
+ * - Once: renders the scene exactly once on the next frame, then automatically switches to `Disabled`. Ideal for baking static textures like procedural backgrounds or snapshots.
+ * - WhenVisible:  updates and re-renders every frame ONLY if its ViewportTexture is actively visible on screen. If the UI element or material using it is hidden, off-screen, or obscured, rendering stops completely to save performance.
+ * - WhenParentVisible: updates and re-renders every frame as long as its parent is set to visible (even if the viewport itself is not visible on screen).
+ *  */
+type UIUpdateMode = 'Always' | 'Disabled' | 'Once' | 'WhenParentVisible' | 'WhenVisible';
+
+/**
+ * In UI: the viewport's clearing frequency. Default set to `Never`.
+ * - Always: wipes the viewport buffer clean before every single frame is drawn-- no lingering artifacts.
+ * - Never: never wipes the viewport buffer. New frames are drawn directly on top of previous frames, creating a persistent "hall of mirrors" or trail effect. This is ideal for trailing graphics, paint mechanics, and optimizing static textures.
+ * - Once: wipes the viewport buffer exactly once on the next upcoming frame. Immediately after that frame finishes clearing, Automatically switches the mode back to `Never`. This is used to manually trigger a single screen wipe while keeping persistent drawing active before and after.
+ *  */
+type UIClearMode = 'Always' | 'Never' | 'Once';
+
+/**
+ * In UI: Horizontal alignment for text drawn through the rendering server. Default set to `Left`.
+ * - Left: text starts at the left edge of the box and extends rightward. Any spare space ends up on the right.
+ * - Center: the text is centered in the box, with equal spare space on both sides.
+ * - Right: the text ends at the right edge of the box, so the spare space ends up on the left.
+ * - Fill: the text is justified to fill the horizontal span of the provided box width: the gaps between words are stretched as needed. It only has a visible effect on lines with multiple words that are shorter than the box (a single word or a line already wider than the box looks the same as left-aligned).
+ *  */
+type UITextAlignment = 'Left' | 'Center' | 'Right' | 'Fill';
+
 
 // declare namespace console {
 //   function log(msg: any): boolean;
@@ -168,6 +195,7 @@ declare namespace Godot {
        */
       get: (dirPath: string, fileName: string, fileExtension: string) => string | undefined;
     }
+
     folder: {
       /**
        * Checks if a folder exists and returns a boolean if true
@@ -277,6 +305,7 @@ declare namespace Godot {
      */
     delete: (id: number) => boolean;
 
+    // Reverse the order to be imageID, then nodeID (the rule of thumb is that we are in image, so that id comes first)
     /**
      * Apply a texture to a mesh node
      * @param nodeID of the mesh
@@ -418,6 +447,291 @@ declare namespace Godot {
     */
     deleteMipMaps: (imageID: number) => boolean;
   }
+
+  const ui: {
+    /**
+     * Creates a base UI (an offscreen 2D drawing surface) under a parent node.
+     * Draw shapes and lines onto it using its ID, then show it on a mesh with `applyToMesh`.
+     * @param parentNodeID Node id of the parent node to attach the UI to
+     * @param width in pixels, must be greater than 0
+     * @param height in pixels, must be greater than 0
+     * @returns the UI ID on success, returns undefined on invalid input
+     */
+    create: (parentNodeID: number, width: number, height: number) => number | undefined,
+
+    /**
+     * Applies a UI on a mesh by setting it as the mesh's material override.
+     * @param uiID ID of the UI returned by `create`
+     * @param meshNodeID Node ID of the mesh node to display the UI on
+     * @returns true on success
+     */
+    applyToMesh: (uiID: number, meshNodeID: number) => boolean,
+
+    /**
+     * Removes a UI on a mesh by setting the mesh's material override to null.
+     * @param uiID ID of the UI returned by `create`
+     * @param meshNodeID Node ID of the mesh node
+     * @returns true on success
+     */
+    removeFromMesh: (uiID: number, meshNodeID: number) => boolean,
+
+    canvasItem: {
+      /** Creating a blank canvas item to be used by draw
+       * @param uiID ID of the UI returned by `create`
+       * @returns the canvas item ID or undefined if there is an error
+       */
+      create: (uiID: number) => number | undefined,
+
+      /** Clears all draws on a canvas item
+       * Note: This does not delete the canvas item
+       * @param canvasItemID ID of the canvas item
+       * @returns true on success
+       */
+      clear: (canvasItemID: number) => boolean,
+
+      /** Deletes a canvas item and frees it
+       * @param canvasItemID ID of the canvas item
+       * @returns true on success
+       */
+      delete: (canvasItemID: number) => boolean,
+
+      transform: {
+        /** Sets a new transform for one canvas item
+         * @param canvasItemID ID of the canvas item
+         * @param posX in pixels, where 0 is where it was originally drawn
+         * @param posY in pixels, where 0 is where it was originally drawn
+         * @param rotation in radians to rotate to. Defaults to 0. NOTE: Rotation pivots on (0, 0) of the UI, not on the canvas item's center. To rotate a shape around its own center, draw it centered on (0, 0) first.
+         * @param scaleX horizontal scale. Defaults to 1.
+         * @param scaleY vertical scale. Defaults to 1.
+         * @param skew in radians. Defaults to 0. Skewing rotates the y basis vector relative to the x basis vector without changing the x axis, creating a slanted look. Note: Avoid using exactly `PI / 2` or `-PI / 2` 
+         * @returns true on success
+        */
+        set: (canvasItemID: number, posX: number, posY: number, rotation: number, scaleX: number, scaleY: number, skew: number) => boolean,
+      },
+
+      zIndex: {
+        /**
+         * Sets the draw layer order in which a canvas item is to be displayed via Z index
+         * @param canvasItemID ID of the canvas item
+         * @param zIndex the draw order (lower indexes are drawn first)
+         * @returns true on success
+        */
+        set: (canvasItemID: number, zIndex: number) => boolean,
+      },
+
+      visible: {
+        /**
+         * Sets whether or not the canvas item is visible
+         * @param canvasItemID ID of the canvas item
+         * @param isVisible true if wanting to be visible, false if not visible
+         * @returns true on success
+        */
+        set: (canvasItemID: number, isVisible: boolean) => boolean,
+      },
+
+      modulate: {
+        /**
+         * Tints all canvas items on the canvas with the provided color and alpha values
+         * @param canvasItemID 
+         * @param r of color
+         * @param g of color
+         * @param b of color
+         * @param a alpha value
+         * @returns true on success
+         */
+        set: (canvasItemID: number, r: number, g: number, b: number, a: number,) => boolean,
+      },
+    },
+
+    updateMode: {
+      /** Sets the viewport's update mode frequency.
+       * @param uiID ID of the UI returned by `create`
+       * @param updateMode the mode in which the viewport renders. `Always` is selected by default.
+       * @returns true on success
+      */
+      set: (uiID: number, updateMode: UIUpdateMode) => boolean,
+      get: (uiID: number) => UIUpdateMode | undefined,
+    },
+
+    clearMode: {
+      /** Sets the viewport's clearing frequency.
+       * @param uiID ID of the UI returned by `create`
+       * @param clearMode the mode in which the viewport clears. `Always` is selected by default.
+       * @returns true on success
+      */
+      set: (uiID: number, clearMode: UIClearMode) => boolean,
+      get: (uiID: number) => UIClearMode | undefined,
+    },
+
+    /** Deletes the entirety of the UI’s canvas items, frees the SubViewport and erases the stored viewport and material entries from their respective maps.
+     * @param uiID ID of the UI returned by `create`
+     * @returns true on success
+     */
+    delete: (uiID: number) => boolean,
+
+    // Do we need to include getCanvasItemOwner, getCanvasItemRID, getViewport, getMaterial?
+
+    draw: {
+      /**
+       * Draws a filled rectangle on a UI. Great for simple backgrounds, boxes, and icons.
+       * @param uiID ID of the UI returned by `create`
+       * @param posX in local pixels left to right. `(0, 0)` for x and y refers to the top left corner of the UI
+       * @param posY in local pixels top to bottom
+       * @param width in pixels
+       * @param height in pixels
+       * @param r of the color, 0 - 1
+       * @param g of the color, 0 - 1
+       * @param b of the color, 0 - 1
+       * @param a alpha, 0 - 1
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make outlines smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      rect: (uiID: number, posX: number, posY: number, width: number, height: number, r: number, g: number, b: number, a: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a filled circle on a UI.
+       * @param uiID ID of the UI returned by `create`
+       * @param posX center x in local pixels left to right. `(0, 0)` for x and y refers to the top left corner of the UI
+       * @param posY center y in local pixels top to bottom
+       * @param radius in pixels, must be greater than 0
+       * @param r of the color, 0 - 1
+       * @param g of the color, 0 - 1
+       * @param b of the color, 0 - 1
+       * @param a alpha, 0 - 1
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make outlines smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      circle: (uiID: number, posX: number, posY: number, radius: number, r: number, g: number, b: number, a: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a filled ellipse on a UI.
+       * @param uiID ID of the UI returned by `create`
+       * @param posX center x in local pixels left to right. `(0, 0)` for x and y refers to the top left corner of the UI
+       * @param posY center y in local pixels top to bottom
+       * @param majorRadius the longest radius of the ellipse in pixels, measured from the exact center to the furthest edge. Must be greater than 0
+       * @param minorRadius the shortest radius of the ellipse in pixels, measured from the center to the closest edge. Must be greater than 0
+       * @param r of the color, 0 - 1
+       * @param g of the color, 0 - 1
+       * @param b of the color, 0 - 1
+       * @param a alpha, 0 - 1
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make outlines smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      ellipse: (uiID: number, posX: number, posY: number, majorRadius: number, minorRadius: number, r: number, g: number, b: number, a: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a single primitive of 1 - 4 points on a UI. Great for simple shapes: a point (1), a line (2), a triangle (3), or a quad (4).
+       * @param uiID ID of the UI returned by `create`
+       * @param points plain array (not a typed array) of local pixel coordinates `[x0, y0, x1, y1, ...]`. Must contain 1 to 4 points. `(0, 0)` refers to the top left corner of the UI
+       * @param colors plain array (not a typed array) of colors `[r0, g0, b0, a0, ...]`, ranging from 0 - 1. Provide either one color (applied to every point) or one color per point (blended across the shape)
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      primitive: (uiID: number, points: number[], colors: number[], canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a filled polygon on a UI with a single color or per-vertex colors. Useful for complex and rounded shapes, gradients, shadows, etc.
+       * @param uiID ID of the UI returned by `create`
+       * @param points plain array (not a typed array) of local pixel coordinates `[x0, y0, x1, y1, ...]` listing the vertices in order around the outline. Needs at least 3 points. NOTE: The shape closes automatically, so don't repeat the first point at the end
+       * @param colors plain array (not a typed array) of colors `[r0, g0, b0, a0, ...]`, ranging from 0 - 1. Provide either one color (fills the whole polygon) or one color per point (blended across the shape)
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      polygon: (uiID: number, points: number[], colors: number[], canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a single line segment on a UI. Useful for creating borders, icons, bevels, dividers, etc.
+       * @param uiID ID of the UI returned by `create`
+       * @param fromX starting x value in local pixels left to right. `(0, 0)` for x and y refers to the top left corner of the UI
+       * @param fromY starting y value in local pixels top to bottom
+       * @param toX ending x value in local pixels
+       * @param toY ending y value in local pixels
+       * @param r of the color, 0 - 1
+       * @param g of the color, 0 - 1
+       * @param b of the color, 0 - 1
+       * @param a alpha, 0 - 1
+       * @param width line thickness in pixels. `-1` draws the thinnest line possible
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make the line smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      singleLine: (uiID: number, fromX: number, fromY: number, toX: number, toY: number, r: number, g: number, b: number, a: number, width: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws a series of connected line segments on a UI. Each point joins to the next, but NOTE: the last point is not joined back to the first. Useful for creating borders, icons, dividers, and complex outlines.
+       * @param uiID ID of the UI returned by `create`
+       * @param points plain array (not a typed array) of local pixel coordinates `[x0, y0, x1, y1, ...]` in drawing order. Needs at least 2 points. `(0, 0)` refers to the top left corner of the UI
+       * @param colors plain array (not a typed array) of colors `[r0, g0, b0, a0, ...]`, ranging from 0 - 1. Provide either one color (whole line) or one color per point (blended along the line)
+       * @param width line thickness in pixels. `-1` draws the thinnest line possible
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make the line smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      polyline: (uiID: number, points: number[], colors: number[], width: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Draws multiple independent line segments on a UI in one call. Unlike polyline, segments are not connected to each other. Useful for creating gradients of color.
+       * @param uiID ID of the UI returned by `create`
+       * @param points plain array (not a typed array) of local pixel coordinates `[x0, y0, x1, y1, ...]` where each consecutive pair of points is one segment (start, end). Must contain an even number of points. `(0, 0)` refers to the top left corner of the UI
+       * @param colors plain array (not a typed array) of colors `[r0, g0, b0, a0, ...]`, ranging from 0 - 1. Provide either one color (every segment) or one color per segment (not per point)
+       * @param width line thickness in pixels, applied to every segment. `-1` draws the thinnest line possible
+       * @param useSmoothing if set to `true`, enables antialiased smoothing which adds semi-transparent "feathers" to the outer boundaries to make the lines smooth
+       * @param canvasItemID The ID of an existing canvas item (eg. a filled "background" rect. Returned by an earlier draw call on this same UI) to draw this shape onto.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      multiLine: (uiID: number, points: number[], colors: number[], width: number, useSmoothing: boolean, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Use the rendering server to draw text directly on a UI.
+       * @param uiID ID of the UI returned by `create`
+       * @param posX in pixels representing the left edge of the text box
+       * @param posY in pixels representing the first line's baseline where the text sits
+       * @param text string to display
+       * @param alignment of text: 0 = Align Left, 1 = Align Center, 2 = Align Right, 3 = Justified Fill to Width
+       * @param width in pixels of the text box, after which the text wraps to the next line.
+       * @param fontSize as pixel height (eg. 24:  24 pixel tall characters)
+       * @param maxLines Use -1 for unlimited lines of text. Characters that go beyond the maxLines count are not drawn.
+       * @param r of the color
+       * @param g of the color
+       * @param b of the color
+       * @param a alpha of the color
+       * @param fontID to use, 0 will use the default font.
+       * @param canvasItemID The ID of an existing canvas item to draw the text on or undefined if you want to create a new canvas item.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      text: (uiID: number, posX: number, posY: number, text: string, alignment: number, width: number, fontSize: number, maxLines: number, r: number, g: number, b: number, a: number, fontID: number, canvasItemID: number | undefined) => number | undefined,
+
+      /**
+       * Use the rendering server to draw text directly on a UI.
+       * @param uiID ID of the UI returned by `create`
+       * @param posX in pixels representing the left edge of the text box
+       * @param posY in pixels representing the first line's baseline where the text sits
+       * @param text string to display
+       * @param alignment of text: 0 = Align Left, 1 = Align Center, 2 = Align Right, 3 = Justified Fill to Width
+       * @param width in pixels of the text box, after which the text wraps to the next line.
+       * @param fontSize as pixel height (eg. 24:  24 pixel tall characters)
+       * @param maxLines Use -1 for unlimited lines of text. Characters that go beyond the maxLines count are not drawn.
+       * @param outlineSize in pixels (recommend 1-2 to prevent "wavy text")
+       * @param r of the color
+       * @param g of the color
+       * @param b of the color
+       * @param a alpha of the color
+       * @param fontID to use, 0 will use the default font.
+       * @param canvasItemID The ID of an existing canvas item to draw the text on or undefined if you want to create a new canvas item.
+       * @returns the canvas item ID on success (will be the same ID if an existing one was passed in) or undefined on invalid input
+       */
+      textOutline: (uiID: number, posX: number, posY: number, text: string, alignment: number, width: number, fontSize: number, maxLines: number, outlineSize: number, r: number, g: number, b: number, a: number, fontID: number, canvasItemID: number | undefined) => number | undefined,
+
+      // image c++ file needs major rework (ie. unordered maps up at the top of the file...
+      // may need to be moved to internal?) -- go over with Laex      
+      image: {
+
+      },
+    },
+  };
 
   const node: {
     /**

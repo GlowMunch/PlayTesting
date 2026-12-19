@@ -3,6 +3,8 @@ export const arrayUtils = {
   removeItemAtIndexFromArray,
   getRandomItemFromArray,
   removeItemsFromArray,
+  insertItemIntoArray,
+  insertItemsIntoArray,
   shuffleArray,
   shuffleArrayInPlace,
 }
@@ -61,4 +63,26 @@ function shuffleArrayInPlace<T>(array: T[]): T[] {
   }
 
   return array;
+}
+
+
+/**
+ * Inserts an item into an array, shifting the contents if necessary
+ * @param array to insert the item into
+ * @param item to insert
+ * @param index at which to insert
+ */
+function insertItemIntoArray<t>(array: t[], item: t, index: number) {
+  array.splice(index, 0, item);
+}
+
+
+/**
+ * Inserts items into an array, shifting the contents if necessary
+ * @param array to insert the item into
+ * @param items to insert
+ * @param index at which to insert
+ */
+function insertItemsIntoArray<t>(array: t[], items: t[], index: number) {
+  array.splice(index, 0, ...items);
 }

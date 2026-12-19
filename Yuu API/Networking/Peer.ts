@@ -2,6 +2,7 @@ import { arrayUtils } from "../ArrayUtils";
 import { jsonUtils } from "../JsonUtils";
 import { Events } from "../Events";
 import { registerStart } from "../RegisterStart";
+import { AtomicObject } from "../Basic Types/AtomicObject";
 
 
 type PeerState = 'New' | 'Initializing' | 'ReadyForRemoteDescription' | 'Connecting' | 'Connected' | 'Disconnected' | 'Closed' | 'Failed';
@@ -20,13 +21,15 @@ type PacketDescription = {
 
 let callbackID = 0;
 
-export class Peer {
+export class Peer extends AtomicObject {
   id: number;
   isRemoteDescriptionSet: boolean = false;
   createOfferOnInitialization: boolean;
   sendMessagesTo = new Map<number, (message: string) => void>();
 
   constructor(createOffer: boolean) {
+    super();
+
     this.id = -2;
     this.createOfferOnInitialization = createOffer;
 

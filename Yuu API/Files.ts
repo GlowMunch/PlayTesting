@@ -165,19 +165,6 @@ function getFolderContents(baseDirPath: DirectoryBasePaths, subDirPath: string, 
   return Godot.files.folder.getContents(combineBaseAndSubPaths(baseDirPath, subDirPath), isRecursive);
 }
 
-/**
- * Transpile TS Files to JS, runs async, use areTSFilesTranspiled to check when it is completed
- * @param baseDirPathToTranspile folder to transpile
- * @param subDirPathToTranspile folder to transpile
- * @param baseSaveToDirPath folder to store js files into
- * @param subSaveToDirPath folder to store js files into
- * @returns boolean true if successfully queued
- */
-function transpileTSFolderToJSFolder(baseDirPathToTranspile: DirectoryBasePaths, subDirPathToTranspile: string, baseSaveToDirPath: DirectoryBasePaths, subSaveToDirPath: string): boolean {
-  return Godot.files.transpileTS.folderToFolder(combineBaseAndSubPaths(baseDirPathToTranspile, subDirPathToTranspile), combineBaseAndSubPaths(baseSaveToDirPath, subSaveToDirPath));
-}
-
-
 type JSHashMapData = {
   fileName: string,
   lastAccessedMs: number,

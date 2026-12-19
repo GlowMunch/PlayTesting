@@ -9,12 +9,14 @@ import { spawnPrimitive } from "../SpawnPrimitive";
 import { Texture } from "../Texture";
 import { Crypto } from "../Crypto";
 import { entityData, OccupiedTriggerPayload, OnUpdatePayload, WhatCanTrigger } from "./Entity_Data";
+import { UI } from "../UI/UI";
+import { AtomicObject } from "../Basic Types/AtomicObject";
 
 
 /**
  * The Entity class creates an empty node, and has methods for adding and interacting with child nodes
  */
-export class Entity {
+export class Entity extends AtomicObject {
   public nodeID: number | undefined;
   public uniqueID: string;
   public createdAtMs: number;
@@ -163,6 +165,8 @@ export class Entity {
    * @param type of the entity, used for defining animation
    */
   constructor(pos: Vector3, rot: Quaternion, scale: Vector3, parent: Entity | undefined, type: BaseNodeTypes) {
+    super();
+
     this.nodeID = Godot.node.create.base(parent?.nodeID, type);
     this.createdAtMs = Date.now();
     this.uniqueID = generateUniqueID();
@@ -241,6 +245,7 @@ export class Entity {
       this.audio.nodeID = undefined;
       this.triggerMeshEntity = undefined;
       this.texture = undefined;
+      this.ui = undefined;
       entityData.triggerMap.delete(this.nodeID ?? -1);
       entityData.rayClickMap.delete(this.nodeID ?? -1);
       arrayUtils.removeItemFromArray(entityData.paintableEntities, this.nodeID);
@@ -333,6 +338,7 @@ export class Entity {
   private useMipMaps: boolean = false;
   private drawMode: 'Linear' | 'NearestNeighbor' = 'Linear';
   private texture: Texture | undefined;
+  private ui: UI | undefined;
 
 
   mesh = {
@@ -458,6 +464,28 @@ export class Entity {
           return entityData.paintableEntities.includes(this.nodeID ?? -1);
         },
       },
+    },
+
+    ui: {
+      set: (ui: UI) => {
+        if (this.nodeID && this.mesh.nodeID && ui.uiID !== -1) {
+          this.ui = ui;
+
+          Godot.ui.applyToMesh(ui.uiID, this.mesh.nodeID);
+        }
+      },
+
+      get: (): UI | undefined => {
+        return this.ui;
+      },
+
+      remove: () => {
+        if (this.ui && this.mesh.nodeID) {
+          Godot.ui.removeFromMesh(this.ui.uiID, this.mesh.nodeID);
+
+          this.ui = undefined;
+        }
+      }
     },
 
     /**
@@ -1121,38 +1149,38 @@ export class Entity {
             Godot.node.particles.mesh.set(this.particles.nodeID, properties.meshNodeID);
           }
 
-          if (properties.emissionShape) {
+          if (properties.emissionShape !== undefined) {
             Godot.node.particles.shape.set(this.particles.nodeID, properties.emissionShape);
           }
 
-          if (properties.emissionShapeProperties?.sphereRadius) {
+          if (properties.emissionShapeProperties?.sphereRadius !== undefined) {
             Godot.node.particles.shape.sphere.radius.set(this.particles.nodeID, properties.emissionShapeProperties.sphereRadius);
           }
 
-          if (properties.emissionShapeProperties?.boxExtents) {
+          if (properties.emissionShapeProperties?.boxExtents !== undefined) {
             Godot.node.particles.shape.box.extents.set(this.particles.nodeID, properties.emissionShapeProperties.boxExtents.x, properties.emissionShapeProperties.boxExtents.y, properties.emissionShapeProperties.boxExtents.z);
           }
 
           if (properties.emissionShapeProperties?.ring) {
-            const ring = properties.emissionShapeProperties?.ring;
+            const ring = properties.emissionShapeProperties.ring;
 
-            if (ring.axis) {
+            if (ring.axis !== undefined) {
               Godot.node.particles.shape.ring.axis.set(this.particles.nodeID, ring.axis.x, ring.axis.y, ring.axis.z);
             }
 
-            if (ring.coneAngle) {
+            if (ring.coneAngle !== undefined) {
               Godot.node.particles.shape.ring.coneAngle.set(this.particles.nodeID, ring.coneAngle);
             }
 
-            if (ring.height) {
+            if (ring.height !== undefined) {
               Godot.node.particles.shape.ring.height.set(this.particles.nodeID, ring.height);
             }
 
-            if (ring.innerRadius) {
+            if (ring.innerRadius !== undefined) {
               Godot.node.particles.shape.ring.innerRadius.set(this.particles.nodeID, ring.innerRadius);
             }
 
-            if (ring.radius) {
+            if (ring.radius !== undefined) {
               Godot.node.particles.shape.ring.radius.set(this.particles.nodeID, ring.radius);
             }
           }
@@ -1170,112 +1198,108 @@ export class Entity {
             Godot.node.particles.isOneShot.set(this.particles.nodeID, properties.isOneShot);
           }
 
-          if (properties.explosiveness) {
+          if (properties.explosiveness !== undefined) {
             Godot.node.particles.explosiveness.set(this.particles.nodeID, properties.explosiveness);
           }
 
-          if (properties.randomness) {
+          if (properties.randomness !== undefined) {
             Godot.node.particles.randomness.set(this.particles.nodeID, properties.randomness);
           }
 
-          if (properties.amount) {
+          if (properties.amount !== undefined) {
             Godot.node.particles.amount.set(this.particles.nodeID, properties.amount);
           }
 
-          if (properties.lifetimeInSeconds) {
+          if (properties.lifetimeInSeconds !== undefined) {
             Godot.node.particles.lifetime.set(this.particles.nodeID, properties.lifetimeInSeconds);
           }
 
-          if (properties.speedScale) {
+          if (properties.speedScale !== undefined) {
             Godot.node.particles.speedScale.set(this.particles.nodeID, properties.speedScale);
           }
 
-          if (properties.scaleMin) {
+          if (properties.scaleMin !== undefined) {
             Godot.node.particles.scale.min.set(this.particles.nodeID, properties.scaleMin);
           }
 
-          if (properties.scaleMax) {
+          if (properties.scaleMax !== undefined) {
             Godot.node.particles.scale.max.set(this.particles.nodeID, properties.scaleMax);
           }
 
           if (properties.initialRotationMin !== undefined || properties.initialRotationMax !== undefined) {
             Godot.node.particles.initialRotation.isEnabled.set(this.particles.nodeID, true);
           }
-          if (properties.initialRotationMin) {
+          if (properties.initialRotationMin !== undefined) {
             Godot.node.particles.initialRotation.min.set(this.particles.nodeID, properties.initialRotationMin.x, properties.initialRotationMin.y, properties.initialRotationMin.z);
           }
-          if (properties.initialRotationMax) {
+          if (properties.initialRotationMax !== undefined) {
             Godot.node.particles.initialRotation.max.set(this.particles.nodeID, properties.initialRotationMax.x, properties.initialRotationMax.y, properties.initialRotationMax.z);
           }
 
-          if (properties.initialVelocityMin) {
+          if (properties.initialVelocityMin !== undefined) {
             Godot.node.particles.initialVelocity.min.set(this.particles.nodeID, properties.initialVelocityMin);
           }
 
-          if (properties.initialVelocityMax) {
+          if (properties.initialVelocityMax !== undefined) {
             Godot.node.particles.initialVelocity.max.set(this.particles.nodeID, properties.initialVelocityMax);
           }
 
           if (properties.rotationVelocityMin !== undefined || properties.rotationVelocityMax !== undefined) {
             Godot.node.particles.rotationVelocity.isEnabled.set(this.particles.nodeID, true);
           }
-          if (properties.rotationVelocityMin) {
+          if (properties.rotationVelocityMin !== undefined) {
             Godot.node.particles.rotationVelocity.min.set(this.particles.nodeID, properties.rotationVelocityMin.x, properties.rotationVelocityMin.y, properties.rotationVelocityMin.z);
           }
-          if (properties.rotationVelocityMax) {
+          if (properties.rotationVelocityMax !== undefined) {
             Godot.node.particles.rotationVelocity.max.set(this.particles.nodeID, properties.rotationVelocityMax.x, properties.rotationVelocityMax.y, properties.rotationVelocityMax.z);
           }
 
-          if (properties.gravity) {
+          if (properties.gravity !== undefined) {
             Godot.node.particles.gravity.set(this.particles.nodeID, properties.gravity.x, properties.gravity.y, properties.gravity.z);
           }
 
-          if (properties.direction) {
+          if (properties.direction !== undefined) {
             Godot.node.particles.direction.set(this.particles.nodeID, properties.direction.x, properties.direction.y, properties.direction.z);
           }
 
-          if (properties.spread) {
+          if (properties.spread !== undefined) {
             Godot.node.particles.spread.set(this.particles.nodeID, properties.spread);
           }
 
-          if (properties.tangentialAccelMin) {
+          if (properties.tangentialAccelMin !== undefined) {
             Godot.node.particles.tangentialAcceleration.min.set(this.particles.nodeID, properties.tangentialAccelMin);
           }
 
-          if (properties.tangentialAccelMax) {
+          if (properties.tangentialAccelMax !== undefined) {
             Godot.node.particles.tangentialAcceleration.max.set(this.particles.nodeID, properties.tangentialAccelMax);
           }
 
           if (properties.turbulence) {
-            if (properties.turbulence.noiseStrength === undefined && properties.turbulence.noiseScale === undefined && properties.turbulence.noiseSpeed === undefined && properties.turbulence.noiseSpeedRandom === undefined) {
-              Godot.node.particles.turbulence.isEnabled.set(this.particles.nodeID, false);
-            }
-            else {
+            if (properties.turbulence.noiseStrength !== undefined || properties.turbulence.noiseScale !== undefined || properties.turbulence.noiseSpeed !== undefined || properties.turbulence.noiseSpeedRandom !== undefined) {
               Godot.node.particles.turbulence.isEnabled.set(this.particles.nodeID, true);
-
-              if (properties.turbulence.noiseStrength) {
-                Godot.node.particles.turbulence.noiseStrength.set(this.particles.nodeID, properties.turbulence.noiseStrength);
-              }
-              if (properties.turbulence.noiseScale) {
-                Godot.node.particles.turbulence.noiseScale.set(this.particles.nodeID, properties.turbulence.noiseScale);
-              }
-              if (properties.turbulence.noiseSpeed) {
-                Godot.node.particles.turbulence.noiseSpeed.set(this.particles.nodeID, properties.turbulence.noiseSpeed.x, properties.turbulence.noiseSpeed.y, properties.turbulence.noiseSpeed.z);
-              }
-              if (properties.turbulence.noiseSpeedRandom) {
-                Godot.node.particles.turbulence.noiseSpeedRandom.set(this.particles.nodeID, properties.turbulence.noiseSpeedRandom);
-              }
+            }
+            if (properties.turbulence.noiseStrength !== undefined) {
+              Godot.node.particles.turbulence.noiseStrength.set(this.particles.nodeID, properties.turbulence.noiseStrength);
+            }
+            if (properties.turbulence.noiseScale !== undefined) {
+              Godot.node.particles.turbulence.noiseScale.set(this.particles.nodeID, properties.turbulence.noiseScale);
+            }
+            if (properties.turbulence.noiseSpeed !== undefined) {
+              Godot.node.particles.turbulence.noiseSpeed.set(this.particles.nodeID, properties.turbulence.noiseSpeed.x, properties.turbulence.noiseSpeed.y, properties.turbulence.noiseSpeed.z);
+            }
+            if (properties.turbulence.noiseSpeedRandom !== undefined) {
+              Godot.node.particles.turbulence.noiseSpeedRandom.set(this.particles.nodeID, properties.turbulence.noiseSpeedRandom);
             }
           }
 
-          if (properties.transformAlign) {
+          if (properties.transformAlign !== undefined) {
             if (properties.transformAlign.type) {
               Godot.node.particles.transformAlign.set(this.particles.nodeID, properties.transformAlign.type);
             }
-            if (properties.transformAlign.angleMin) {
+            if (properties.transformAlign.angleMin !== undefined) {
               Godot.node.particles.transformAlign.angle.min.set(this.particles.nodeID, properties.transformAlign.angleMin);
             }
-            if (properties.transformAlign.angleMax) {
+            if (properties.transformAlign.angleMax !== undefined) {
               Godot.node.particles.transformAlign.angle.max.set(this.particles.nodeID, properties.transformAlign.angleMax);
             }
           }
@@ -1301,10 +1325,16 @@ export class Entity {
           Godot.node.particles.initialRotation.isEnabled.set(this.particles.nodeID, isEnabled);
         }
       },
-  
+
       rotationVelocity: (isEnabled: boolean) => {
         if (this.particles.nodeID) {
           Godot.node.particles.rotationVelocity.isEnabled.set(this.particles.nodeID, isEnabled);
+        }
+      },
+
+      turbulence: (isEnabled: boolean) => {
+        if (this.particles.nodeID) {
+          Godot.node.particles.turbulence.isEnabled.set(this.particles.nodeID, isEnabled);
         }
       },
     },

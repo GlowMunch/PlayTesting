@@ -1,14 +1,18 @@
+import { MathUtils } from "../MathUtils";
+import { AtomicObject } from "./AtomicObject";
 
 
 const vector2Epsilon = 0.000001;
 
 
-export class Vector2 {
+export class Vector2 extends AtomicObject {
   public x: number;
   public y: number;
 
 
   constructor(x: number = 0, y: number = 0) {
+    super();
+
     this.x = x;
     this.y = y;
   }
@@ -53,6 +57,10 @@ export class Vector2 {
     return Math.sqrt(this.dot(this));
   }
 
+  distanceTo(vector: Vector2): number {
+    return this.subtract(vector).magnitude();
+  }
+
   equals(vector: Vector2, epsilon: number = vector2Epsilon): boolean {
     return Math.abs(this.x - vector.x) < epsilon && Math.abs(this.y - vector.y) < epsilon;
   }
@@ -70,13 +78,8 @@ export class Vector2 {
       this.y * vector.y;
   }
 
-  lerp(v2: Vector2, t: number): Vector2 {
-    if (t < 0) t = 0;
-    if (t > 1) t = 1;
-    return new Vector2(
-      this.x + (v2.x - this.x) * t,
-      this.y + (v2.y - this.y) * t
-    );
+  lerp(v2: Vector2, percent: number): Vector2 {
+    return new Vector2(MathUtils.lerp(this.x, v2.x, percent), MathUtils.lerp(this.y, v2.y, percent));
   }
 
   toArray(): number[] {
@@ -98,6 +101,7 @@ export class Vector2 {
 
   static normalize(vector: Vector2): Vector2 { return vector.normalize(); }
   static magnitude(vector: Vector2): number { return vector.magnitude(); }
+  static distance(v1: Vector2, v2: Vector2): number { return v1.distanceTo(v2); }
   static equals(v1: Vector2, v2: Vector2, epsilon: number = vector2Epsilon): boolean { return v1.equals(v2, epsilon); }
 
   static clone(vector: Vector2): Vector2 { return vector.clone(); }

@@ -1,33 +1,49 @@
+import { MathUtils } from "../MathUtils";
+import { AtomicObject } from "./AtomicObject";
 import { Vector3 } from "./Vector3";
 
 
 const colorEpsilon = 0.000001;
 
 
-export class Color {
+// Need to go back through the Yuu API and use the alpha component of color instead of having a secondary property everywhere
+export class Color extends AtomicObject {
   public r: number;
   public g: number;
   public b: number;
+  public a: number;
 
 
-  constructor(r: number = 0, g: number = 0, b: number = 0) {
+  constructor(r: number = 0, g: number = 0, b: number = 0, a: number = 1) {
+    super();
+
     this.r = r;
     this.g = g;
     this.b = b;
+    this.a = a;
   }
 
   equals(vector: Color, epsilon: number = colorEpsilon): boolean {
     return Math.abs(this.r - vector.r) < epsilon &&
       Math.abs(this.g - vector.g) < epsilon &&
-      Math.abs(this.b - vector.b) < epsilon;
+      Math.abs(this.b - vector.b) < epsilon &&
+      Math.abs(this.a - vector.a) < epsilon;
   }
 
   clone(): Color {
-    return new Color(this.r, this.g, this.b);
+    return new Color(this.r, this.g, this.b, this.a);
   }
 
   toString(): string {
-    return `Color(${this.r}, ${this.g}, ${this.b})`;
+    return `Color(${this.r}, ${this.g}, ${this.b}, ${this.a})`;
+  }
+
+  toHSV(): Vector3 {
+    return Color.toHSV(this);
+  }
+
+  lerp(toColor: Color, percent: number): Color {
+    return new Color(MathUtils.lerp(this.r, toColor.r, percent), MathUtils.lerp(this.g, toColor.g, percent), MathUtils.lerp(this.b, toColor.b, percent), MathUtils.lerp(this.a, toColor.a, percent));
   }
 
 
@@ -50,18 +66,20 @@ export class Color {
   static get pink(): Color { return new Color(1, 0.4, 0.698); }
   static get lavender(): Color { return new Color(0.53, 0.4, 1); }
 
-  static randomHue(saturation: number = 1, value: number = 1): Color {
-    return Color.fromHSV(Math.random(), saturation, value);
+  static randomHue(saturation: number = 1, value: number = 1, alpha: number = 1): Color {
+    return Color.fromHSV(Math.random(), saturation, value, alpha);
   }
 
   static equals(v1: Color, v2: Color, epsilon: number = colorEpsilon): boolean { return v1.equals(v2, epsilon); }
-  static clone(vector: Color): Color { return vector.clone(); }
-  static toString(vector: Color): string { return vector.toString(); }
+  static clone(color: Color): Color { return color.clone(); }
+  static toString(color: Color): string { return color.toString(); }
+
+  static lerp(startColor: Color, endColor: Color, percent: number): Color { return startColor.lerp(endColor, percent); }
 
   /**
  * Returns an RGB Color from an HSV Color with ranges from 0 to 1
  */
-  static fromHSV(h: number, s: number, v: number) {
+  static fromHSV(h: number, s: number, v: number, a: number = 1) {
     let r = 0;
     let g = 0;
     let b = 0;
@@ -81,7 +99,7 @@ export class Color {
       case 5: r = v, g = p, b = q; break;
     }
 
-    return new Color(r, g, b);
+    return new Color(r, g, b, a);
   }
 
   static toHSV(color: Color): Vector3 {

@@ -1,9 +1,12 @@
+import { AtomicObject } from "./Basic Types/AtomicObject";
 import { Color } from "./Basic Types/Color";
 import { Vector2 } from "./Basic Types/Vector2";
 
 
 
-export class Texture {
+// Are textures destroyed automatically when the VM is closed?
+// Convert this destroy on image and on node to delete
+export class Texture extends AtomicObject {
   public imageID: number;
   public width: number;
   public height: number;
@@ -14,6 +17,8 @@ export class Texture {
    * @param height in pixels
    */
   constructor(width: number, height: number) {
+    super();
+
     this.imageID = Godot.image.create(Math.max(2, width), Math.max(2, height)) ?? -1;
 
     this.width = width;
@@ -36,7 +41,6 @@ export class Texture {
 
     return this.getPixelColor(new Vector2(x, y));
   }
-
 
   getPixelColor(pixel: Vector2): { color: Color, alpha: number } | undefined {
     const data = Godot.image.getPixelColor(this.imageID, pixel.x, pixel.y);

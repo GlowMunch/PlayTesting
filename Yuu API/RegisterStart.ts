@@ -4,6 +4,10 @@ import { PriorityQueue } from "./Basic Types/PriorityQueue";
 const startPQ = new PriorityQueue<() => void>(true);
 
 
+// 1: Console.ts initializes a custom console
+// 2: UIInitializeData.ts initializes a parent Entity for all UI
+
+
 /**
  * Queues a function to be called on start
  * @param func the function to be called

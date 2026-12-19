@@ -255,10 +255,10 @@ function getShadeSmoothPlane(drawSide: 'Front' | 'Back' | 'Both'): [Vector3[], V
   ];
 
   const uvs: Vector2[] = [
-    new Vector2(0, 1), //Top Left
-    new Vector2(1, 1), //Top Right
-    new Vector2(1, 0), //Bottom Right
-    new Vector2(0, 0), //Bottom Left
+    new Vector2(0, 0), //Top Left
+    new Vector2(1, 0), //Top Right
+    new Vector2(1, 1), //Bottom Right
+    new Vector2(0, 1), //Bottom Left
   ];
 
   const triangles: number[] = [];

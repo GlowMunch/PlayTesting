@@ -1,4 +1,7 @@
-export class PriorityQueue<T> {
+import { AtomicObject } from "./AtomicObject";
+
+
+export class PriorityQueue<T> extends AtomicObject {
   private readonly isMinimum: boolean;
 
   private readonly priorityQueue: [number, T][] = [];
@@ -9,6 +12,8 @@ export class PriorityQueue<T> {
    * @param isMinimum defaults to true, meaning smaller numbers come first
    */
   constructor(isMinimum: boolean = true) {
+    super();
+
     this.isMinimum = isMinimum;
   }
 
