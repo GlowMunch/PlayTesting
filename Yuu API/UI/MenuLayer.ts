@@ -165,7 +165,7 @@ export class MenuLayer extends AtomicObject {
      * Set this function, then when isClickable is true, your function is called on release.
      * Note: to clear, just set the function to an empty function call, eg. `() => {}`
      */
-    onRelease: () => { },
+    onRelease: (lastUV: Vector2) => { },
   }
 }
 

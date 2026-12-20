@@ -101,7 +101,7 @@ export class Menu extends AtomicObject {
 
       if (this.clickedLayer) {
         if (this.clickedLayer.click.isClickable) {
-          this.clickedLayer.click.onRelease();
+          this.clickedLayer.click.onRelease(this.lastUV);
         }
       }
     }
