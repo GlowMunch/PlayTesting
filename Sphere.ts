@@ -41,6 +41,17 @@ function triggerReleased() {
     isHolding = false;
 }
 
+// function update() {
+//     if (isHolding && mySphere) {
+//         const elapsedTime = Date.now() - startTime;
+//         const elapsedSeconds = elapsedTime / 1000;
+
+//         diameter = 0.1 + elapsedSeconds * 0.5;
+
+//         mySphere.scale = new Vector3(diameter, diameter, diameter);
+//     }
+// }
+
 function update() {
     if (isHolding && mySphere) {
         const elapsedTime = Date.now() - startTime;
@@ -48,7 +59,14 @@ function update() {
 
         diameter = 0.1 + elapsedSeconds * 0.5;
 
-        mySphere.scale = new Vector3(diameter, diameter, diameter);
+        mySphere.scale = new Vector3(
+            diameter,
+            diameter,
+            diameter
+        );
+
+        // Temporarily stop moving the sphere
+        // mySphere.pos = aimPosition;
     }
 }
 
@@ -137,13 +155,13 @@ function drawRayCast(perHandData: RayCastData) {
 function updateAim() {
     drawRayCast(rightRayCastData);
 
-    if (isHolding && mySphere) {
+    // if (isHolding && mySphere) {
 
-        mySphere.pos = aimPosition;
+    //     mySphere.pos = aimPosition;
 
 
         rightRayCastData.previewSphere.pos = new Vector3(0, -10, 0);
-    }
+    // }
 }
 
 // Create sphere
