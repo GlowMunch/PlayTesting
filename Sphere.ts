@@ -53,7 +53,7 @@ function update() {
 }
 
 let colorIndex = 0;
-// Add intermediary colors and such
+
 let colors: Color[] = [Color.purple, Color.magenta, Color.lavender, Color.pink, Color.red, Color.orange, Color.yellow, Color.green, Color.cyan, Color.blue, Color.black, Color.darkGray, Color.gray, Color.lightGray, Color.white];
 
 type RayCastData = {
@@ -105,7 +105,7 @@ function drawRayCast(perHandData: RayCastData) {
         { getEntity: true }
     );
 
-    // Determine where the sphere should appear
+    // Determine Sphere Location From Controller
     let rayDistance = 3.5;
 
     if (rayHit) {
@@ -115,12 +115,12 @@ function drawRayCast(perHandData: RayCastData) {
         aimPosition = handPos.add(handForward.multiply(3.5));
     }
 
-    // Position the visible ray halfway between hand and target
+    // Position visible ray _ hand and target
     const rayMidpoint = handPos.lerp(aimPosition, 0.5);
 
     perHandData.pointer.pos = rayMidpoint;
 
-    // Make the ray extend from the hand to the target
+    // Make ray extend from the hand to the target
     perHandData.pointer.scale = new Vector3(
         0.001,
         0.005,
