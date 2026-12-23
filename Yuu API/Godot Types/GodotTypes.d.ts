@@ -167,6 +167,13 @@ declare namespace Godot {
      */
     exists: (filePath: string) => boolean;
 
+    /**
+     * Delete the file at the specified path if it exists
+     * @param path of the file to delete
+     * @returns boolean true if successful
+     */
+    delete: (path: string) => boolean;
+
     text: {
       /**
        * Create a text file at the specified directory with corresponding name and extension (overwrites if it already exists)
@@ -241,14 +248,6 @@ declare namespace Godot {
       getVMPath: () => string;
     }
     transpileTS: {
-      /**
-       * Transpile TS Files to JS, runs async, use isTranspileQueueCompleted to check when it is completed
-       * @param tsPath folder to transpile
-       * @param jsPath folder to store js files into
-       * @returns boolean true if successfully queued
-       */
-      folderToFolder: (tsPath: string, jsPath: string) => boolean;
-
       queue: {
         /**
          * Add file to transpile queue
@@ -1842,4 +1841,9 @@ declare namespace Godot {
     updateNumber: (meshNodeID: number, parameterName: string, value: number) => boolean;
     updateColor: (meshNodeID: number, parameterName: string, r: number, g: number, b: number) => boolean;
   }
+}
+
+
+declare namespace CppJS {
+  const transpileTSFolderToJSFolder: (baseDirPathToTranspile: 'user://worlds' | 'user://profile' | 'user://assets' | 'user://cache', subDirPathToTranspile: string, baseSaveToDirPath: 'user://worlds' | 'user://profile' | 'user://assets' | 'user://cache', subSaveToDirPath: string, progressWatcherFunction: undefined | ((progress: number) => void)) => Promise<undefined>;
 }
