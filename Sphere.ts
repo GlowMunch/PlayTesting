@@ -136,6 +136,14 @@ function drawRayCast(perHandData: RayCastData) {
 
 function updateAim() {
     drawRayCast(rightRayCastData);
+
+    if (isHolding && mySphere) {
+
+        mySphere.pos = aimPosition;
+
+
+        rightRayCastData.previewSphere.pos = new Vector3(0, -10, 0);
+    }
 }
 
 // Create sphere
