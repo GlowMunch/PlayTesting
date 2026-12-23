@@ -1,10 +1,8 @@
-import { Async } from "./Async";
-import { Crypto } from "./Crypto";
-import { WatchProgress } from "./WatchProgress";
 
 
 export const Files = {
   exists: doesFileExist,
+  delete: deleteFile,
   text: {
     create: createTextFile,
     update: updateTextFile,
@@ -77,6 +75,16 @@ function getBaseDirPath(baseDirPath: DirectoryBasePaths): string {
  */
 function doesFileExist(baseDirPath: DirectoryBasePaths, subDirPathToFile: string) {
   return Godot.files.exists(combineBaseAndSubPaths(baseDirPath, subDirPathToFile));
+}
+
+/**
+ * Delete a file if it exists
+ * @param baseDirPath all files must be stored in one of these base directories
+ * @param subPathToFile from the base directory, inclusive of the file name and extension
+ * @returns boolean true if was deleted
+ */
+function deleteFile(baseDirPath: DirectoryBasePaths, subPathToFile: string) {
+  return Godot.files.delete(combineBaseAndSubPaths(baseDirPath, subPathToFile));
 }
 
 /**
@@ -165,132 +173,9 @@ function getFolderContents(baseDirPath: DirectoryBasePaths, subDirPath: string, 
   return Godot.files.folder.getContents(combineBaseAndSubPaths(baseDirPath, subDirPath), isRecursive);
 }
 
-type JSHashMapData = {
-  fileName: string,
-  lastAccessedMs: number,
-}
 
-type JSHashCache = {
-  hashMap: Map<string, JSHashMapData>,
-}
-
-const jsHashCache: JSHashCache = { hashMap: new Map<string, JSHashMapData>() };
-
-if (!Files.exists('user://cache', 'js/HashCache.json')) {
-  saveJSCacheMapFile();
-}
-else {
-  const payload = Files.text.get('user://cache','js', 'HashCache', 'json');
-  
-  if (payload) {
-    const data: JSHashCache = JSON.parse(payload);
-
-    jsHashCache.hashMap = new Map(data.hashMap ?? []);
-  }
-}
-
-function saveJSCacheMapFile() {
-  const content = JSON.stringify({ hashMap: Array.from(jsHashCache.hashMap) });
-  Files.text.create('user://cache', 'js', 'HashCache', 'json', content);
-}
-
-
-async function transpileTSFolderToJSFolderOptimized(baseDirPathToTranspile: DirectoryBasePaths, subDirPathToTranspile: string, baseSaveToDirPath: DirectoryBasePaths, subSaveToDirPath: string, progressWatcherFunction: undefined | ((progress: number) => void)): Promise<undefined> {
-  const files = Files.folder.getContents(baseDirPathToTranspile, subDirPathToTranspile, true);
-
-  const duplicateTextFileQueue: [FilePath, FilePath][] = [];
-
-  files.forEach(([directoryPath, fileOrFolderName, extension]) => {
-    if (extension === 'ts') {
-      const isTypesFile = fileOrFolderName.toLowerCase().endsWith('.d');
-
-      if (!isTypesFile) {
-        if (directoryPath.startsWith(baseDirPathToTranspile)) {
-          const subDirectoryPathOfFile = directoryPath.substring(baseDirPathToTranspile.length + 1);
-
-          const contents = Files.text.get(baseDirPathToTranspile, subDirectoryPathOfFile, fileOrFolderName, 'ts');
-
-          if (contents) {
-            const contentsHash = Crypto.getSHA256Hash(contents);
-
-            let hashCacheData: JSHashMapData | undefined = jsHashCache.hashMap.get(contentsHash);
-
-            if (hashCacheData) {
-              hashCacheData.lastAccessedMs = Date.now();
-            }
-            else {
-              const cacheFileName = contentsHash + '_' + fileOrFolderName + '.js';
-
-              hashCacheData = { fileName: cacheFileName, lastAccessedMs: Date.now() };
-              jsHashCache.hashMap.set(contentsHash, hashCacheData);
-
-              Files.transpileTS.queue.addFileTask('user://cache', 'js', cacheFileName, contents);
-
-              // **Next Steps**
-
-              // Seems to not have access to the Cache Map, or some other reason it compiles first but not second.
-              // Slight headlock during file copy paste
-
-              // Consider while we are at this, making the downloading of files async in C++ so that
-              // we no longer get headlock. Just makes sense to fix that too.
-
-              // How do we include the files transpiled by C++ when initializing the VM? Or do we not care ^^'
-
-              // Does the copying step take any time and need to become async?
-            }
-
-            if (hashCacheData) {
-              if (subDirectoryPathOfFile.startsWith(subDirPathToTranspile)) {
-                const relativePath = subDirectoryPathOfFile.substring(subDirPathToTranspile.length + 1);
-
-                const subDirectoryPathOfSaveLocation = combineDirectoryPaths(subSaveToDirPath, relativePath);
-
-                duplicateTextFileQueue.push([{ baseDirPath: 'user://cache', subDirPath: 'js', fileName: hashCacheData.fileName, fileExtension: 'js' }, { baseDirPath: baseSaveToDirPath, subDirPath: subDirectoryPathOfSaveLocation, fileName: fileOrFolderName, fileExtension: 'js' }]);
-              }
-            }
-          }
-
-          // BUT a bigger problem is that the JS folder is deleted in a step prior to calling this function
-          // Do we care about only deleting files that have changed? It technically is better for the SSD. But with
-          // code files being so small it might be negligible (compared to something like a model/visual/audio asset)
-        }
-      }
-    }
-  });
-
-  if (progressWatcherFunction !== undefined) {
-    const startCount = Files.transpileTS.queue.filesRemaining();
-
-    if (startCount !== 0) {
-      WatchProgress.onUpdate(progressWatcherFunction, () => {
-        const curCount = Files.transpileTS.queue.filesRemaining();
-        return (startCount - curCount) / startCount;
-      });
-    }
-    else {
-      progressWatcherFunction(1);
-    }
-  }
-
-  Files.transpileTS.queue.start();
-
-  let i = 0;
-
-  while (i < 500) {
-    await Async.wait(100);
-
-    if (Files.transpileTS.queue.isCompleted()) {
-      i = 500;
-    }
-
-    i++;
-  }
-
-  duplicateTextFileQueue.forEach(([copyPath, pastePath]) => {
-    Files.text.duplicate(copyPath, pastePath);
-  });
-
-  saveJSCacheMapFile();
+async function transpileTSFolderToJSFolderOptimized(subDirPathToTranspile: string, subSaveToDirPath: string, progressWatcherFunction: undefined | ((progress: number) => void)): Promise<undefined> {
+  await CppJS.transpileTSFolderToJSFolder('user://worlds', subDirPathToTranspile, 'user://worlds', subSaveToDirPath, progressWatcherFunction);
 }
 
 
