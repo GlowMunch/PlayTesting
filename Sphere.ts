@@ -39,18 +39,12 @@ function triggerPressed() {
 
 function triggerReleased() {
     isHolding = false;
+
+    if (mySphere) {
+        mySphere.changeType("Physics");
+        mySphere.collider.createSphere(0.5);
+    }
 }
-
-// function update() {
-//     if (isHolding && mySphere) {
-//         const elapsedTime = Date.now() - startTime;
-//         const elapsedSeconds = elapsedTime / 1000;
-
-//         diameter = 0.1 + elapsedSeconds * 0.5;
-
-//         mySphere.scale = new Vector3(diameter, diameter, diameter);
-//     }
-// }
 
 function update() {
     if (isHolding && mySphere) {
@@ -64,9 +58,6 @@ function update() {
             diameter,
             diameter
         );
-
-        // Temporarily stop moving the sphere
-        // mySphere.pos = aimPosition;
     }
 }
 
@@ -155,13 +146,12 @@ function drawRayCast(perHandData: RayCastData) {
 function updateAim() {
     drawRayCast(rightRayCastData);
 
-    // if (isHolding && mySphere) {
+    if (isHolding && mySphere) {
+        mySphere.pos = aimPosition;
 
-    //     mySphere.pos = aimPosition;
-
-
-        rightRayCastData.previewSphere.pos = new Vector3(0, -10, 0);
-    // }
+        rightRayCastData.previewSphere.pos =
+            new Vector3(0, -10, 0);
+    }
 }
 
 // Create sphere
@@ -174,8 +164,8 @@ function spawnSphere() {
         Quaternion.one,
         Color.blue,
         1,
-        "Sphere",
-        "Physics",
+        "None",
+        "Animated",
         undefined
     );
 }
