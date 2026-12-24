@@ -272,7 +272,7 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
     console.log("RAY HIT!");
     console.log("Hit position:", rayHit.pos);
     console.log("Hit entity:", rayHit.entity);
-    console.log("Hit nodeID:", rayHit.entity?.nodeID);
+    console.log("nodeID:", rayHit.entity?.nodeID);
   }
 
   let hitEntity: Entity | undefined;

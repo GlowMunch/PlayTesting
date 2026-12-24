@@ -131,9 +131,6 @@ function to(
       uv: uv,
     };
   } else {
-    console.log("========== RAYCAST MISS ==========");
-    console.log("Godot returned no collision payload.");
-    console.log("==================================");
 
     return undefined;
   }
