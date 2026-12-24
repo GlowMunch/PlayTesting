@@ -123,10 +123,10 @@ function triggerPressed() {
   mySphere = undefined;
   rightTarget = undefined;
 
-  if (hitEntity && spheres.includes(hitEntity)) {
+  if (hitEntity) {
     rightTarget = hitEntity;
     rightStartScale = hitEntity.scale;
-    console.log("Enlarging existing sphere:", hitEntity.nodeID);
+    console.log("Enlarging existing entity:", hitEntity.nodeID);
   } else {
     diameter = 0.1;
     const newSphere: Entity = spawnSphere();
@@ -271,6 +271,6 @@ function spawnSphere(): Entity {
     "Lookup immediately after spawn:",
     Entity.getEntityByID(sphere.nodeID!),
   );
-  
+
   return sphere;
 }
