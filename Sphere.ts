@@ -17,8 +17,38 @@ registerStart(start);
 
 let startTime = 0;
 let diameter = 0.1;
-let isHolding = false;
+let rightHolding = false;
 let mySphere: Entity | undefined;
+let rightTarget: Entity | undefined;
+let leftHolding = false;
+let leftTarget: Entity | undefined;
+let rightAimPosition = Vector3.zero;
+let leftAimPosition = Vector3.zero;
+let spheres: Entity[] = [];
+
+let colors: Color[] = [
+    Color.purple,
+    Color.magenta,
+    Color.lavender,
+    Color.pink,
+    Color.red,
+    Color.orange,
+    Color.yellow,
+    Color.green,
+    Color.cyan,
+    Color.blue,
+    Color.black,
+    Color.darkGray,
+    Color.gray,
+    Color.lightGray,
+    Color.white
+];
+
+type RayCastData = {
+    pointer: Entity;
+    previewSphere: Entity;
+    aimPosition: Vector3;
+};
 
 function start() {
     Controller.subscribe("rightTrigger", "Pressed", triggerPressed);
@@ -28,17 +58,17 @@ function start() {
 }
 
 function triggerPressed() {
-    drawRayCast(rightRayCastData);
+    drawRayCast(
+        rightRayCastData,
+        Player.rightHand
+    );
 
     startTime = Date.now();
-    isHolding = true;
-
-    diameter = 0.1;
-    spawnSphere();
+    rightHolding = true;
 }
 
 function triggerReleased() {
-    isHolding = false;
+    rightHolding = false;
 
     if (mySphere) {
         mySphere.changeType("Physics");
@@ -47,7 +77,7 @@ function triggerReleased() {
 }
 
 function update() {
-    if (isHolding && mySphere) {
+    if (rightHolding && mySphere) {
         const elapsedTime = Date.now() - startTime;
         const elapsedSeconds = elapsedTime / 1000;
 
@@ -61,18 +91,8 @@ function update() {
     }
 }
 
-let colorIndex = 0;
-
-let colors: Color[] = [Color.purple, Color.magenta, Color.lavender, Color.pink, Color.red, Color.orange, Color.yellow, Color.green, Color.cyan, Color.blue, Color.black, Color.darkGray, Color.gray, Color.lightGray, Color.white];
-
-type RayCastData = {
-    pointer: Entity;
-    previewSphere: Entity;
-};
-
-let aimPosition = Vector3.zero;
-
 const rightRayCastData: RayCastData = {
+    aimPosition: Vector3.zero,
     pointer: spawnPrimitive.cube(
         new Vector3(0, -10, 0),
         Vector3.one,
@@ -98,14 +118,44 @@ const rightRayCastData: RayCastData = {
     )
 };
 
+const leftRayCastData: RayCastData = {
+    aimPosition: Vector3.zero,
+    pointer: spawnPrimitive.cube(
+        new Vector3(0, -10, 0),
+        Vector3.one,
+        Quaternion.one,
+        Color.red,
+        0.5,
+        false,
+        "Empty",
+        undefined
+    ),
+
+    previewSphere: spawnPrimitive.sphere(
+        16,
+        12,
+        new Vector3(0, -10, 0),
+        0.1,
+        Quaternion.one,
+        Color.red,
+        0.35,
+        "None",
+        "Empty",
+        undefined
+    )
+};
+
 let mode = 0;
 
-function drawRayCast(perHandData: RayCastData) {
-    const handPos =
-        Player.rightHand.position.get() ?? Vector3.zero;
+function drawRayCast(
+    perHandData: RayCastData,
+    hand: typeof Player.rightHand
+) {
+const handPos =
+    hand.position.get() ?? Vector3.zero;
 
-    const handForward =
-        Player.rightHand.forward.get() ?? Vector3.zero;
+const handForward =
+    hand.forward.get() ?? Vector3.zero;
 
     const rayHit = Raycast.directional(
         handPos,
@@ -113,19 +163,25 @@ function drawRayCast(perHandData: RayCastData) {
         3.5,
         { getEntity: true }
     );
+let hitEntity: Entity | undefined;
 
-    // Determine Sphere Location From Controller
+if (rayHit) {
+    hitEntity = rayHit.entity;
+}
     let rayDistance = 3.5;
 
-    if (rayHit) {
-        aimPosition = rayHit.pos;
-        rayDistance = rayHit.distance;
-    } else {
-        aimPosition = handPos.add(handForward.multiply(3.5));
-    }
+if (rayHit) {
+    perHandData.aimPosition = rayHit.pos;
+    rayDistance = rayHit.distance;
+} else {
+    perHandData.aimPosition =
+        handPos.add(handForward.multiply(3.5));
+}
 
-    // Position visible ray _ hand and target
-    const rayMidpoint = handPos.lerp(aimPosition, 0.5);
+   const rayMidpoint = handPos.lerp(
+    perHandData.aimPosition,
+    0.5
+);
 
     perHandData.pointer.pos = rayMidpoint;
 
@@ -139,27 +195,30 @@ function drawRayCast(perHandData: RayCastData) {
     perHandData.pointer.rot =
         Quaternion.lookAt(handForward, Vector3.up);
 
-    // Move the preview sphere to the target
-    perHandData.previewSphere.pos = aimPosition;
+    perHandData.previewSphere.pos =
+      perHandData.aimPosition;
+
+    return hitEntity;
 }
 
 function updateAim() {
-    drawRayCast(rightRayCastData);
+    drawRayCast(
+        rightRayCastData,
+        Player.rightHand
+    );
 
-    if (isHolding && mySphere) {
-        mySphere.pos = aimPosition;
-
-        rightRayCastData.previewSphere.pos =
-            new Vector3(0, -10, 0);
-    }
+    drawRayCast(
+        leftRayCastData,
+        Player.leftHand
+    );
 }
 
-// Create sphere
+// Sphere
 function spawnSphere() {
     mySphere = spawnPrimitive.sphere(
         16,
         12,
-        aimPosition,
+        rightRayCastData.aimPosition,
         diameter,
         Quaternion.one,
         Color.blue,
