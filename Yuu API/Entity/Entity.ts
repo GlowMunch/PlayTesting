@@ -212,12 +212,32 @@ export class Entity extends AtomicObject {
     },
   }
 
-  changeType(type: BaseNodeTypes) {
-    if (this.nodeID) {
-      this.type = type;
-      this.nodeID = Godot.node.changeType(this.nodeID, type) ?? this.nodeID;
+  // changeType(type: BaseNodeTypes) {
+  //   if (this.nodeID) {
+  //     this.type = type;
+  //     this.nodeID = Godot.node.changeType(this.nodeID, type) ?? this.nodeID;
+  //   }
+  // }
+
+  //test code start
+
+changeType(type: BaseNodeTypes) {
+  if (this.nodeID !== undefined) {
+    const oldNodeID = this.nodeID;
+
+    this.type = type;
+
+    const newNodeID = Godot.node.changeType(oldNodeID, type) ?? oldNodeID;
+
+    if (newNodeID !== oldNodeID) {
+      Entity.entityMap.delete(oldNodeID);
+      Entity.entityMap.set(newNodeID, this);
     }
+
+    this.nodeID = newNodeID;
   }
+}
+//test code end
 
   /**
    * Destroys the Entity and all its children
@@ -386,7 +406,7 @@ export class Entity extends AtomicObject {
 
     color: {
       /**
-       * Updates the mesh material tint and color, 
+       * Updates the mesh material tint and color,
        * @param color to be used
        * @param alpha below 1 is transparent, if set to 1 it is fully opaque (use sparingly)
        */
@@ -903,7 +923,7 @@ export class Entity extends AtomicObject {
       /**
        * Set the max distance that the audio can be heard, the audio must be created first, only affects spatial audio.
        * @param maxDistance in meters that the audio can be heard
-       * 
+       *
        * NOTE: maxDistance does not adjust the volume fall off / fade, use unitSize for this
        */
       set: (maxDistance: number) => {
@@ -931,7 +951,7 @@ export class Entity extends AtomicObject {
        * Set the unit size for the audio, the audio must be created first, only affects spatial audio.
        * @param unitSize is the distance in meters at which the volume is halved. Eg. 5 => 50% volume at 5m, 25% at 10m, 12.5% at 15m.
        * NOTE: this is multiplied against the starting volume, so if it was at 0.8 (80%) to start, the values above would be 40%, 20%, 10%.
-       * 
+       *
        * This allows you to adjust how quickly the volume fades out,
        * tldr: lower numbers make the volume fade over shorter distances, larger numbers keep it loud for longer.
        *
@@ -1039,7 +1059,7 @@ export class Entity extends AtomicObject {
         /**
          * Set the filter for the emission angle, will need to have emissionAngle enabled, the audio must be created first, and only affects spatial audio.
          * @param effectStrength values range from 0 (no effect), to 1 (maximum). Where 1 is the most muffled. Defaults to 0.3.
-         * 
+         *
          * The filter makes the out of range region sound muffled, ie. as if the audio is facing the other direction (or is heard through a wall)
          */
         set: (effectStrength: number) => {
@@ -1072,12 +1092,12 @@ export class Entity extends AtomicObject {
       /**
        * Set the maxConcurrent for this audio, the audio must be created first.
        * @param maxConcurrent adjusts how many overlapping audio playbacks can be heard of this specific audio entity.
-       * 
+       *
        * Useful for rapid sounds, eg. a projectile launch sfx, imagine setting to 4, you call `audio.play` every 100ms, once 4 launch effects are already playing, and you call play again, the first is stopped, and a new playback is started.
-       * 
+       *
        * NOTE: because spatial audio allows for moving the audio playback position, this does not work well for sfx played at multiple positions simultaneously.
        * In that case you will want to create multiple audio entities (eg. a pool / array). You can also use the PlayAudio.atPos API for a quick, but less optimized approach.
-       * 
+       *
        * Defaults to 1, setting higher does make the play-pause APIs not work as intended
        */
       set: (maxConcurrent: number) => {
@@ -1501,7 +1521,7 @@ export class Entity extends AtomicObject {
 
   rayClick = {
     /**
-     * Initialize an entity to become ray clickable. **Must Have Collider** 
+     * Initialize an entity to become ray clickable. **Must Have Collider**
      * @param getUVs in the rayHit, needs to be a concave mesh entity
      */
     initialize: (getUVs: boolean) => {
