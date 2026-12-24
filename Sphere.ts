@@ -65,6 +65,9 @@ function triggerPressed() {
 
     startTime = Date.now();
     rightHolding = true;
+
+    diameter = 0.1;
+    spawnSphere();
 }
 
 function triggerReleased() {
