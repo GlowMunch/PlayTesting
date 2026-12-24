@@ -98,19 +98,19 @@ function to(
       entity = Entity.getEntityByID(payload.nodeID);
 
       console.log("RAYCAST NODE ID:", payload.nodeID);
-      console.log("LOOKUP RESULT:", Entity.getEntityByID(payload.nodeID));
+      // console.log("LOOKUP RESULT:", Entity.getEntityByID(payload.nodeID));
 
-      console.log("Resolved entity:", entity);
+      // console.log("Resolved entity:", entity);
 
       if (entity) {
         console.log("Entity nodeID:", entity.nodeID);
         console.log("Entity uniqueID:", entity.uniqueID);
         console.log("Entity type:", entity.type);
       } else {
-        console.log("WARNING: Could not resolve entity from nodeID!");
+        // console.log("WARNING: Could not resolve entity from nodeID!");
       }
     } else {
-      console.log("WARNING: No valid entity nodeID returned!");
+      // console.log("WARNING: No valid entity nodeID returned!");
     }
 
     let uv: Vector2 | undefined;

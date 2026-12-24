@@ -152,10 +152,10 @@ function triggerPressed() {
 
   if (hitEntity) {
     // console.log("Hit entity:", hitEntity);
-    console.log("Hit nodeID:", hitEntity.nodeID);
+    // console.log("Hit nodeID:", hitEntity.nodeID);
     console.log("Hit uniqueID:", hitEntity.uniqueID);
-    console.log("Hit type:", hitEntity.type);
-    console.log("Number of spheres:", spheres.length);
+    // console.log("Hit type:", hitEntity.type);
+    // console.log("Number of spheres:", spheres.length);
 
     for (let i = 0; i < spheres.length; i++) {
       console.log("Stored sphere nodeID:", spheres[i].nodeID);
@@ -271,7 +271,7 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
   if (rayHit) {
     // console.log("RAY HIT!");
     // console.log("Hit position:", rayHit.pos);
-    console.log("Hit entity:", rayHit.entity);
+    // console.log("Hit entity:", rayHit.entity);
     console.log("nodeID:", rayHit.entity?.nodeID);
   }
 
