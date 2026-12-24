@@ -44,6 +44,16 @@ let colors: Color[] = [
   Color.white,
 ];
 
+function start() {
+  Controller.subscribe("rightTrigger", "Pressed", triggerPressed);
+  Controller.subscribe("rightTrigger", "Update", update);
+  Controller.subscribe("rightTrigger", "Released", triggerReleased);
+  Controller.subscribe("leftTrigger", "Pressed", leftTriggerPressed);
+  Controller.subscribe("leftTrigger", "Update", update);
+  Controller.subscribe("leftTrigger", "Released", leftTriggerReleased);
+  Events.onPhysicsUpdate(updateAim);
+};
+
 type RayCastData = {
   pointer: Entity;
   previewSphere: Entity;
@@ -104,41 +114,67 @@ const leftRayCastData: RayCastData = {
   ),
 };
 
-function start() {
-  Controller.subscribe("rightTrigger", "Pressed", triggerPressed);
-  Controller.subscribe("rightTrigger", "Update", update);
-  Controller.subscribe("rightTrigger", "Released", triggerReleased);
-  Controller.subscribe("leftTrigger", "Pressed", leftTriggerPressed);
-  Controller.subscribe("leftTrigger", "Update", update);
-  Controller.subscribe("leftTrigger", "Released", leftTriggerReleased);
-  Events.onPhysicsUpdate(updateAim);
-};
+// function triggerPressed() {
+//   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
+//   rightStartTime = Date.now();
+//   rightHolding = true;
+
+//   mySphere = undefined;
+//   rightTarget = undefined;
+
+//   if (hitEntity && spheres.includes(hitEntity)) {
+//     // Existing sphere: enlarge it
+//     rightTarget = hitEntity;
+//     rightStartScale = hitEntity.scale;
+
+//     console.log("Enlarging existing sphere:", hitEntity.nodeID);
+//   } else {
+//     diameter = 0.1;
+
+//     const newSphere: Entity = spawnSphere();
+
+//     rightStartScale = newSphere.scale;
+
+//     console.log("Spawned new sphere:", newSphere.nodeID);
+//   }
+// };
+
+//Debugging-START
 function triggerPressed() {
   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
-  rightStartTime = Date.now();
-  rightHolding = true;
+  console.log("===== RIGHT RAYCAST =====");
 
-  mySphere = undefined;
-  rightTarget = undefined;
+  if (hitEntity) {
+    console.log("Hit entity:", hitEntity);
+    console.log("Hit nodeID:", hitEntity.nodeID);
+    console.log("Hit uniqueID:", hitEntity.uniqueID);
+    console.log("Hit type:", hitEntity.type);
+    console.log("Number of spheres:", spheres.length);
 
-  if (hitEntity && spheres.includes(hitEntity)) {
-    // Existing sphere: enlarge it
-    rightTarget = hitEntity;
-    rightStartScale = hitEntity.scale;
-
-    console.log("Enlarging existing sphere:", hitEntity.nodeID);
+    for (let i = 0; i < spheres.length; i++) {
+      console.log("Stored sphere nodeID:", spheres[i].nodeID);
+      console.log(
+        "Same reference:",
+        spheres[i] === hitEntity
+      );
+      console.log(
+        "Same nodeID:",
+        spheres[i].nodeID === hitEntity.nodeID
+      );
+    }
   } else {
+    console.log("Raycast hit nothing!");
     diameter = 0.1;
-
     const newSphere: Entity = spawnSphere();
-
     rightStartScale = newSphere.scale;
-
     console.log("Spawned new sphere:", newSphere.nodeID);
   }
-};
+
+  console.log("=========================");
+}
+//END
 
 function triggerReleased() {
   rightHolding = false;
@@ -155,15 +191,33 @@ function triggerReleased() {
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
 
-  if (hitEntity && spheres.includes(hitEntity)) {
-    leftTarget = hitEntity;
-    leftStartScale = hitEntity.scale;
+// FOR DEBUGGING - START
+    const existingSphere = hitEntity
+    ? spheres.find(s => s.nodeID === hitEntity.nodeID)
+    : undefined;
+
+  if (existingSphere) {
+    leftTarget = existingSphere;
+    leftStartScale = existingSphere.scale;
     leftStartTime = Date.now();
     leftHolding = true;
+
+    console.log("Shrinking sphere:", existingSphere.nodeID);
   } else {
     leftTarget = undefined;
     leftHolding = false;
   }
+//END
+
+  // if (hitEntity && spheres.includes(hitEntity)) {
+  //   leftTarget = hitEntity;
+  //   leftStartScale = hitEntity.scale;
+  //   leftStartTime = Date.now();
+  //   leftHolding = true;
+  // } else {
+  //   leftTarget = undefined;
+  //   leftHolding = false;
+  // }
 };
 
 function leftTriggerReleased() {
