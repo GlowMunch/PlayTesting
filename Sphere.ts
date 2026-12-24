@@ -114,6 +114,26 @@ const leftRayCastData: RayCastData = {
   ),
 };
 
+// function triggerPressed() {
+//   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
+
+//   rightStartTime = Date.now();
+//   rightHolding = true;
+
+//   mySphere = undefined;
+//   rightTarget = undefined;
+
+//   if (hitEntity) {
+//     rightTarget = hitEntity;
+//     rightStartScale = hitEntity.scale;
+//   } else {
+//     diameter = 0.1;
+//     const newSphere: Entity = spawnSphere();
+//     rightStartScale = newSphere.scale;
+//   }
+// }
+
+// Test for filtering spheres for size change
 function triggerPressed() {
   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
@@ -123,15 +143,22 @@ function triggerPressed() {
   mySphere = undefined;
   rightTarget = undefined;
 
-  if (hitEntity) {
-    rightTarget = hitEntity;
-    rightStartScale = hitEntity.scale;
+  const existingSphere = hitEntity
+    ? spheres.find(sphere => sphere.nodeID === hitEntity.nodeID)
+    : undefined;
+
+  if (existingSphere) {
+    rightTarget = existingSphere;
+    rightStartScale = existingSphere.scale;
+    console.log("Enlarging existing sphere:", existingSphere.nodeID);
   } else {
     diameter = 0.1;
     const newSphere: Entity = spawnSphere();
     rightStartScale = newSphere.scale;
+    console.log("Spawned new sphere:", newSphere.nodeID);
   }
 }
+// End test
 
 function triggerReleased() {
   rightHolding = false;
@@ -146,19 +173,40 @@ function triggerReleased() {
   rightTarget = undefined;
 }
 
+// function leftTriggerPressed() {
+//   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
+
+//   if (hitEntity && spheres.includes(hitEntity)) {
+//     leftTarget = hitEntity;
+//     leftStartScale = hitEntity.scale;
+//     leftStartTime = Date.now();
+//     leftHolding = true;
+//   } else {
+//     leftTarget = undefined;
+//     leftHolding = false;
+//   }
+// }
+
+// Testing sphere filter
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
 
-  if (hitEntity && spheres.includes(hitEntity)) {
-    leftTarget = hitEntity;
-    leftStartScale = hitEntity.scale;
+  const existingSphere = hitEntity
+    ? spheres.find(sphere => sphere.nodeID === hitEntity.nodeID)
+    : undefined;
+
+  if (existingSphere) {
+    leftTarget = existingSphere;
+    leftStartScale = existingSphere.scale;
     leftStartTime = Date.now();
     leftHolding = true;
+    console.log("Shrinking existing sphere:", existingSphere.nodeID);
   } else {
     leftTarget = undefined;
     leftHolding = false;
   }
 }
+//end test
 
 function leftTriggerReleased() {
   leftHolding = false;
