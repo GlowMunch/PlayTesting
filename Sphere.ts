@@ -126,12 +126,10 @@ function triggerPressed() {
   if (hitEntity) {
     rightTarget = hitEntity;
     rightStartScale = hitEntity.scale;
-    console.log("Enlarging existing entity:", hitEntity.nodeID);
   } else {
     diameter = 0.1;
     const newSphere: Entity = spawnSphere();
     rightStartScale = newSphere.scale;
-    console.log("Spawned new sphere:", newSphere.nodeID);
   }
 }
 
@@ -141,9 +139,6 @@ function triggerReleased() {
   if (mySphere) {
     mySphere.changeType("Physics");
     mySphere.collider.createSphere(0.5);
-
-    console.log("SPHERE NODE ID:", mySphere.nodeID);
-    console.log("COLLIDER NODE ID:", mySphere.collider.nodeID);
 
     mySphere = undefined;
   }
@@ -219,7 +214,6 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
   }
 
   if (rayHit) {
-    console.log("nodeID:", rayHit.entity?.nodeID);
     perHandData.aimPosition = rayHit.pos;
     rayDistance = rayHit.distance;
   } else {
@@ -266,11 +260,6 @@ function spawnSphere(): Entity {
 
   spheres.push(sphere);
   mySphere = sphere;
-
-  console.log(
-    "Lookup immediately after spawn:",
-    Entity.getEntityByID(sphere.nodeID!),
-  );
 
   return sphere;
 }
