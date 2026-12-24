@@ -64,18 +64,8 @@ function to(
 
     let entity: Entity | undefined;
 
-    // if (getEntity && payload.nodeID !== -1) {
-    //   entity = Entity.getEntityByID(payload.nodeID);
-    // }
-
-    //test remove this block after
     if (getEntity && payload.nodeID !== -1) {
       entity = Entity.getEntityByID(payload.nodeID);
-
-      console.log("Raycast node ID:", payload.nodeID);
-      console.log("Mapped entity:", entity);
-    } else {
-      console.log("Raycast hit, but no usable node ID:", payload.nodeID);
     }
 
     let uv: Vector2 | undefined;
