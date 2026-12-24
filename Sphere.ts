@@ -63,56 +63,27 @@ function start() {
 
 }
 
-function triggerPressed() {
-    const hitEntity = drawRayCast(
-        rightRayCastData,
-        Player.rightHand
-    );
-
-    startTime = Date.now();
-    rightHolding = true;
-
-    if (hitEntity && spheres.includes(hitEntity)) {
-        rightTarget = hitEntity;
-        rightStartScale = hitEntity.scale;
-        mySphere = undefined;
-    } else {
-        rightTarget = undefined;
-        diameter = 0.1;
-        spawnSphere();
-
-        if (mySphere) {
-            rightStartScale = mySphere.scale;
-        }
-    }
-}
-
-function triggerReleased() {
-    rightHolding = false;
-
-    if (mySphere) {
-        mySphere.changeType("Physics");
-        mySphere.collider.createSphere(0.5);
-        mySphere = undefined;
-    }
-
-    rightTarget = undefined;
-}
-
-// function leftTriggerPressed() {
+// function triggerPressed() {
 //     const hitEntity = drawRayCast(
-//         leftRayCastData,
-//         Player.leftHand
+//         rightRayCastData,
+//         Player.rightHand
 //     );
 
+//     startTime = Date.now();
+//     rightHolding = true;
+
 //     if (hitEntity && spheres.includes(hitEntity)) {
-//         leftTarget = hitEntity;
-//         leftStartScale = hitEntity.scale;
-//         startTime = Date.now();
-//         leftHolding = true;
+//         rightTarget = hitEntity;
+//         rightStartScale = hitEntity.scale;
+//         mySphere = undefined;
 //     } else {
-//         leftTarget = undefined;
-//         leftHolding = false;
+//         rightTarget = undefined;
+//         diameter = 0.1;
+//         spawnSphere();
+
+//         if (mySphere) {
+//             rightStartScale = mySphere.scale;
+//         }
 //     }
 // }
 
@@ -144,6 +115,35 @@ function triggerPressed() {
         if (mySphere) {
             rightStartScale = mySphere.scale;
         }
+    }
+}
+
+function triggerReleased() {
+    rightHolding = false;
+
+    if (mySphere) {
+        mySphere.changeType("Physics");
+        mySphere.collider.createSphere(0.5);
+        mySphere = undefined;
+    }
+
+    rightTarget = undefined;
+}
+
+function leftTriggerPressed() {
+    const hitEntity = drawRayCast(
+        leftRayCastData,
+        Player.leftHand
+    );
+
+    if (hitEntity && spheres.includes(hitEntity)) {
+        leftTarget = hitEntity;
+        leftStartScale = hitEntity.scale;
+        startTime = Date.now();
+        leftHolding = true;
+    } else {
+        leftTarget = undefined;
+        leftHolding = false;
     }
 }
 
