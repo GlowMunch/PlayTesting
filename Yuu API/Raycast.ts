@@ -55,17 +55,73 @@ function to(
     getUVs,
   );
 
+  //   if (payload) {
+  //     const hitPos = new Vector3(
+  //       payload.hitPosX,
+  //       payload.hitPosY,
+  //       payload.hitPosZ,
+  //     );
+
+  //     let entity: Entity | undefined;
+
+  //     if (getEntity && payload.nodeID !== -1) {
+  //       entity = Entity.getEntityByID(payload.nodeID);
+  //     }
+
+  //     let uv: Vector2 | undefined;
+
+  //     if (payload.uvX !== -1 && payload.uvY !== -1) {
+  //       uv = new Vector2(payload.uvX, payload.uvY);
+  //     }
+
+  //     return {
+  //       pos: hitPos,
+  //       normal: new Vector3(payload.normalX, payload.normalY, payload.normalZ),
+  //       distance: from.distanceTo(hitPos),
+  //       entity: entity,
+  //       uv: uv,
+  //     };
+  //   } else {
+  //     return undefined;
+  //   }
+  // }
+
+  //Start TEST
   if (payload) {
-    const hitPos = new Vector3(
+    console.log("========== RAYCAST HIT ==========");
+
+    console.log("Payload nodeID:", payload.nodeID);
+
+    console.log(
+      "Hit position:",
       payload.hitPosX,
       payload.hitPosY,
       payload.hitPosZ,
+    );
+
+    console.log(
+      "Hit normal:",
+      payload.normalX,
+      payload.normalY,
+      payload.normalZ,
     );
 
     let entity: Entity | undefined;
 
     if (getEntity && payload.nodeID !== -1) {
       entity = Entity.getEntityByID(payload.nodeID);
+
+      console.log("Resolved entity:", entity);
+
+      if (entity) {
+        console.log("Entity nodeID:", entity.nodeID);
+        console.log("Entity uniqueID:", entity.uniqueID);
+        console.log("Entity type:", entity.type);
+      } else {
+        console.log("WARNING: Could not resolve entity from nodeID!");
+      }
+    } else {
+      console.log("WARNING: No valid entity nodeID returned!");
     }
 
     let uv: Vector2 | undefined;
@@ -74,17 +130,26 @@ function to(
       uv = new Vector2(payload.uvX, payload.uvY);
     }
 
+    console.log("=================================");
+
     return {
-      pos: hitPos,
+      pos: new Vector3(payload.hitPosX, payload.hitPosY, payload.hitPosZ),
       normal: new Vector3(payload.normalX, payload.normalY, payload.normalZ),
-      distance: from.distanceTo(hitPos),
+      distance: from.distanceTo(
+        new Vector3(payload.hitPosX, payload.hitPosY, payload.hitPosZ),
+      ),
       entity: entity,
       uv: uv,
     };
   } else {
+    console.log("========== RAYCAST MISS ==========");
+    console.log("Godot returned no collision payload.");
+    console.log("==================================");
+
     return undefined;
   }
-}
+};
+//END TEST
 
 export type RayHit = {
   pos: Vector3;
