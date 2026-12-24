@@ -151,7 +151,7 @@ function triggerPressed() {
   rightTarget = undefined;
 
   if (hitEntity) {
-    console.log("Hit entity:", hitEntity);
+    // console.log("Hit entity:", hitEntity);
     console.log("Hit nodeID:", hitEntity.nodeID);
     console.log("Hit uniqueID:", hitEntity.uniqueID);
     console.log("Hit type:", hitEntity.type);
@@ -269,8 +269,8 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
   });
 
   if (rayHit) {
-    console.log("RAY HIT!");
-    console.log("Hit position:", rayHit.pos);
+    // console.log("RAY HIT!");
+    // console.log("Hit position:", rayHit.pos);
     console.log("Hit entity:", rayHit.entity);
     console.log("nodeID:", rayHit.entity?.nodeID);
   }

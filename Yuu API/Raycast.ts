@@ -88,7 +88,7 @@ function to(
 
   //Start TEST
   if (payload) {
-    console.log("========== RAYCAST HIT ==========");
+    // console.log("========== RAYCAST HIT ==========");
 
     console.log("Payload nodeID:", payload.nodeID);
 
