@@ -2,12 +2,10 @@ import { Vector2 } from "./Basic Types/Vector2";
 import { Vector3 } from "./Basic Types/Vector3";
 import { Entity } from "./Entity/Entity";
 
-
 export const Raycast = {
   directional,
   to,
-}
-
+};
 
 /**
  * Fire a raycast in a given direction
@@ -17,7 +15,12 @@ export const Raycast = {
  * @param properties are optional and adjusts how much compute is used by the raycast
  * @returns RayHit or undefined if nothing is hit
  */
-function directional(from: Vector3, direction: Vector3, length: number, properties: Partial<RayProperties> = {}): RayHit | undefined {
+function directional(
+  from: Vector3,
+  direction: Vector3,
+  length: number,
+  properties: Partial<RayProperties> = {},
+): RayHit | undefined {
   const dest = from.add(direction.multiply(length));
 
   return to(from, dest, properties);
@@ -30,19 +33,49 @@ function directional(from: Vector3, direction: Vector3, length: number, properti
  * @param properties are optional and adjusts how much compute is used by the raycast
  * @returns RayHit or undefined if nothing is hit
  */
-function to(from: Vector3, dest: Vector3, properties: Partial<RayProperties> = {}): RayHit | undefined {
-  const getEntity = (properties.getEntity !== undefined) ? properties.getEntity : false;
-  const getUVs = (properties.getUVsFromMeshEntity !== undefined) ? (properties.getUVsFromMeshEntity.mesh.nodeID ?? -1) : -1;
+function to(
+  from: Vector3,
+  dest: Vector3,
+  properties: Partial<RayProperties> = {},
+): RayHit | undefined {
+  const getEntity =
+    properties.getEntity !== undefined ? properties.getEntity : false;
+  const getUVs =
+    properties.getUVsFromMeshEntity !== undefined
+      ? (properties.getUVsFromMeshEntity.mesh.nodeID ?? -1)
+      : -1;
 
-  const payload = Godot.raycast(from.x, from.y, from.z, dest.x, dest.y, dest.z, getUVs);
+  const payload = Godot.raycast(
+    from.x,
+    from.y,
+    from.z,
+    dest.x,
+    dest.y,
+    dest.z,
+    getUVs,
+  );
 
   if (payload) {
-    const hitPos = new Vector3(payload.hitPosX, payload.hitPosY, payload.hitPosZ);
+    const hitPos = new Vector3(
+      payload.hitPosX,
+      payload.hitPosY,
+      payload.hitPosZ,
+    );
 
     let entity: Entity | undefined;
 
+    // if (getEntity && payload.nodeID !== -1) {
+    //   entity = Entity.getEntityByID(payload.nodeID);
+    // }
+
+    //test remove this block after
     if (getEntity && payload.nodeID !== -1) {
       entity = Entity.getEntityByID(payload.nodeID);
+
+      console.log("Raycast node ID:", payload.nodeID);
+      console.log("Mapped entity:", entity);
+    } else {
+      console.log("Raycast hit, but no usable node ID:", payload.nodeID);
     }
 
     let uv: Vector2 | undefined;
@@ -58,19 +91,20 @@ function to(from: Vector3, dest: Vector3, properties: Partial<RayProperties> = {
       entity: entity,
       uv: uv,
     };
-  }
-  else {
+  } else {
     return undefined;
   }
 }
 
-
 export type RayHit = {
-  pos: Vector3,
-  normal: Vector3,
-  distance: number,
-  entity: Entity | undefined,
-  uv: Vector2 | undefined,
-}
+  pos: Vector3;
+  normal: Vector3;
+  distance: number;
+  entity: Entity | undefined;
+  uv: Vector2 | undefined;
+};
 
-export type RayProperties = { getEntity: boolean, getUVsFromMeshEntity: Entity | undefined }
+export type RayProperties = {
+  getEntity: boolean;
+  getUVsFromMeshEntity: Entity | undefined;
+};

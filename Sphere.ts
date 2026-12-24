@@ -120,10 +120,13 @@ function triggerPressed() {
     console.log("Hit unique ID:", hitEntity.uniqueID);
     console.log("Hit type:", hitEntity.type);
     console.log("Is one of our spheres:", spheres.includes(hitEntity));
-    console.log("Our sphere IDs:", spheres.map(s => s.nodeID));
-} else {
+    console.log(
+      "Our sphere IDs:",
+      spheres.map((s) => s.nodeID),
+    );
+  } else {
     console.log("Ray hit nothing");
-}
+  }
   startTime = Date.now();
   rightHolding = true;
 
@@ -217,6 +220,14 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
   const rayHit = Raycast.directional(handPos, handForward, 3.5, {
     getEntity: true,
   });
+
+  //Console log testing
+  if (rayHit) {
+    console.log("Godot raycast detected a hit!");
+  } else {
+    console.log("Godot raycast detected no hit.");
+  }
+
   let hitEntity: Entity | undefined;
 
   if (rayHit) {
