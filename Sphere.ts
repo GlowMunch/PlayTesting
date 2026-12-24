@@ -150,8 +150,6 @@ function triggerPressed() {
   mySphere = undefined;
   rightTarget = undefined;
 
-  console.log("===== RIGHT RAYCAST =====");
-
   if (hitEntity) {
     console.log("Hit entity:", hitEntity);
     console.log("Hit nodeID:", hitEntity.nodeID);
@@ -165,47 +163,31 @@ function triggerPressed() {
       console.log("Same nodeID:", spheres[i].nodeID === hitEntity.nodeID);
     }
   } else {
-    console.log("Raycast hit nothing!");
 
     diameter = 0.1;
     const newSphere: Entity = spawnSphere();
     rightStartScale = newSphere.scale;
-
-    console.log("Spawned new sphere:", newSphere.nodeID);
   }
 
   console.log("=========================");
-};
+}
 //END
 
 function triggerReleased() {
   rightHolding = false;
 
   if (mySphere) {
-    console.log("===== SPHERE RELEASE =====");
-
-    console.log("BEFORE PHYSICS:", mySphere.nodeID);
-
     mySphere.changeType("Physics");
-
-    console.log("AFTER PHYSICS:", mySphere.nodeID);
-
     mySphere.collider.createSphere(0.5);
 
-    console.log("AFTER COLLIDER:", mySphere.collider.nodeID);
-
-    console.log("SPHERE STORED:", spheres.includes(mySphere));
-
-    console.log("==========================");
-    
-    console.log("SPHERE ENTITY NODE ID:", mySphere.nodeID);
-    console.log("SPHERE COLLIDER NODE ID:", mySphere.collider.nodeID);
+    console.log("SPHERE NODE ID:", mySphere.nodeID);
+    console.log("COLLIDER NODE ID:", mySphere.collider.nodeID);
 
     mySphere = undefined;
   }
 
   rightTarget = undefined;
-};
+}
 
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
