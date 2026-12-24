@@ -221,13 +221,6 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
     getEntity: true,
   });
 
-  //Console log testing
-  if (rayHit) {
-    console.log("Godot raycast detected a hit!");
-  } else {
-    console.log("Godot raycast detected no hit.");
-  }
-
   let hitEntity: Entity | undefined;
 
   if (rayHit) {
