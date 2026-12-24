@@ -273,22 +273,6 @@ if (rayHit) {
     0.5
 );
 
-    perHandData.pointer.pos = rayMidpoint;
-
-    // Make ray extend from the hand to the target
-    perHandData.pointer.scale = new Vector3(
-        0.001,
-        0.005,
-        rayDistance
-    );
-
-    perHandData.pointer.rot =
-        Quaternion.lookAt(handForward, Vector3.up);
-
-
-      perHandData.previewSphere.pos =
-    new Vector3(0, -10, 0);
-
     return hitEntity;
 }
 
