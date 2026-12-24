@@ -87,6 +87,37 @@ function start() {
 //     }
 // }
 
+// function triggerPressed() {
+//     const hitEntity = drawRayCast(
+//         rightRayCastData,
+//         Player.rightHand
+//     );
+
+//     if (hitEntity) {
+//         console.log("Ray hit:", hitEntity);
+//         console.log("Is one of our spheres:", spheres.includes(hitEntity));
+//     } else {
+//         console.log("Ray hit nothing");
+//     }
+
+//     startTime = Date.now();
+//     rightHolding = true;
+
+//     if (hitEntity && spheres.includes(hitEntity)) {
+//         rightTarget = hitEntity;
+//         rightStartScale = hitEntity.scale;
+//         mySphere = undefined;
+//     } else {
+//         rightTarget = undefined;
+//         diameter = 0.1;
+//         spawnSphere();
+
+//         if (mySphere) {
+//             rightStartScale = mySphere.scale;
+//         }
+//     }
+// }
+
 function triggerPressed() {
     const hitEntity = drawRayCast(
         rightRayCastData,
@@ -94,28 +125,14 @@ function triggerPressed() {
     );
 
     if (hitEntity) {
-        console.log("Ray hit:", hitEntity);
-        console.log("Is one of our spheres:", spheres.includes(hitEntity));
+        console.log("Hit entity:", hitEntity);
+        console.log("Known spheres:", spheres);
     } else {
         console.log("Ray hit nothing");
     }
 
     startTime = Date.now();
     rightHolding = true;
-
-    if (hitEntity && spheres.includes(hitEntity)) {
-        rightTarget = hitEntity;
-        rightStartScale = hitEntity.scale;
-        mySphere = undefined;
-    } else {
-        rightTarget = undefined;
-        diameter = 0.1;
-        spawnSphere();
-
-        if (mySphere) {
-            rightStartScale = mySphere.scale;
-        }
-    }
 }
 
 function triggerReleased() {
