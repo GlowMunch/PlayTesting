@@ -285,8 +285,9 @@ if (rayHit) {
     perHandData.pointer.rot =
         Quaternion.lookAt(handForward, Vector3.up);
 
-    perHandData.previewSphere.pos =
-      perHandData.aimPosition;
+
+      perHandData.previewSphere.pos =
+    new Vector3(0, -10, 0);
 
     return hitEntity;
 }
