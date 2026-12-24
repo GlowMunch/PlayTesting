@@ -267,5 +267,10 @@ function spawnSphere(): Entity {
   spheres.push(sphere);
   mySphere = sphere;
 
+  console.log(
+    "Lookup immediately after spawn:",
+    Entity.getEntityByID(sphere.nodeID!),
+  );
+  
   return sphere;
 }
