@@ -114,33 +114,6 @@ const leftRayCastData: RayCastData = {
   ),
 };
 
-// function triggerPressed() {
-//   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
-
-//   rightStartTime = Date.now();
-//   rightHolding = true;
-
-//   mySphere = undefined;
-//   rightTarget = undefined;
-
-//   if (hitEntity && spheres.includes(hitEntity)) {
-//     // Existing sphere: enlarge it
-//     rightTarget = hitEntity;
-//     rightStartScale = hitEntity.scale;
-
-//     console.log("Enlarging existing sphere:", hitEntity.nodeID);
-//   } else {
-//     diameter = 0.1;
-
-//     const newSphere: Entity = spawnSphere();
-
-//     rightStartScale = newSphere.scale;
-
-//     console.log("Spawned new sphere:", newSphere.nodeID);
-//   }
-// };
-
-//Debugging-START
 function triggerPressed() {
   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
@@ -150,28 +123,17 @@ function triggerPressed() {
   mySphere = undefined;
   rightTarget = undefined;
 
-  if (hitEntity) {
-    // console.log("Hit entity:", hitEntity);
-    // console.log("Hit nodeID:", hitEntity.nodeID);
-    console.log("Hit uniqueID:", hitEntity.uniqueID);
-    // console.log("Hit type:", hitEntity.type);
-    // console.log("Number of spheres:", spheres.length);
-
-    for (let i = 0; i < spheres.length; i++) {
-      console.log("Stored sphere nodeID:", spheres[i].nodeID);
-      console.log("Same reference:", spheres[i] === hitEntity);
-      console.log("Same nodeID:", spheres[i].nodeID === hitEntity.nodeID);
-    }
+  if (hitEntity && spheres.includes(hitEntity)) {
+    rightTarget = hitEntity;
+    rightStartScale = hitEntity.scale;
+    console.log("Enlarging existing sphere:", hitEntity.nodeID);
   } else {
-
     diameter = 0.1;
     const newSphere: Entity = spawnSphere();
     rightStartScale = newSphere.scale;
+    console.log("Spawned new sphere:", newSphere.nodeID);
   }
-
-  console.log("=========================");
 }
-//END
 
 function triggerReleased() {
   rightHolding = false;
@@ -192,34 +154,15 @@ function triggerReleased() {
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
 
-  // FOR DEBUGGING - START
-  const existingSphere = hitEntity
-    ? spheres.find((s) => s.nodeID === hitEntity.nodeID)
-    : undefined;
-
-  if (existingSphere) {
-    leftTarget = existingSphere;
-    leftStartScale = existingSphere.scale;
+  if (hitEntity && spheres.includes(hitEntity)) {
+    leftTarget = hitEntity;
+    leftStartScale = hitEntity.scale;
     leftStartTime = Date.now();
     leftHolding = true;
-
-    console.log("Shrinking sphere:", existingSphere.nodeID);
   } else {
     leftTarget = undefined;
     leftHolding = false;
   }
-  //END
-
-  //ADD THIS BACK
-  // if (hitEntity && spheres.includes(hitEntity)) {
-  //   leftTarget = hitEntity;
-  //   leftStartScale = hitEntity.scale;
-  //   leftStartTime = Date.now();
-  //   leftHolding = true;
-  // } else {
-  //   leftTarget = undefined;
-  //   leftHolding = false;
-  // }
 }
 
 function leftTriggerReleased() {
@@ -268,22 +211,15 @@ function drawRayCast(perHandData: RayCastData, hand: typeof Player.rightHand) {
     getEntity: true,
   });
 
-  if (rayHit) {
-    // console.log("RAY HIT!");
-    // console.log("Hit position:", rayHit.pos);
-    // console.log("Hit entity:", rayHit.entity);
-    console.log("nodeID:", rayHit.entity?.nodeID);
-  }
-
+  let rayDistance = 3.5;
   let hitEntity: Entity | undefined;
 
   if (rayHit) {
     hitEntity = rayHit.entity;
   }
 
-  let rayDistance = 3.5;
-
   if (rayHit) {
+    console.log("nodeID:", rayHit.entity?.nodeID);
     perHandData.aimPosition = rayHit.pos;
     rayDistance = rayHit.distance;
   } else {
