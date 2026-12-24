@@ -67,7 +67,9 @@ function to(
     if (getEntity && payload.nodeID !== -1) {
       entity = Entity.getEntityByID(payload.nodeID);
     }
-
+//test start
+    console.log("Raycast entity lookup:", Entity.getEntityByID(payload.nodeID));
+//test end
     let uv: Vector2 | undefined;
 
     if (payload.uvX !== -1 && payload.uvY !== -1) {
@@ -84,7 +86,7 @@ function to(
   } else {
     return undefined;
   }
-};
+}
 
 export type RayHit = {
   pos: Vector3;
