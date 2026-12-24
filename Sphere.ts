@@ -12,7 +12,8 @@ import { Events } from "./Yuu API/Events";
 
 registerStart(start);
 
-let startTime = 0;
+let rightStartTime = 0;
+let leftStartTime = 0;
 let diameter = 0.1;
 let rightHolding = false;
 let mySphere: Entity | undefined;
@@ -48,6 +49,7 @@ type RayCastData = {
   previewSphere: Entity;
   aimPosition: Vector3;
 };
+
 const rightRayCastData: RayCastData = {
   aimPosition: Vector3.zero,
   pointer: spawnPrimitive.cube(
@@ -110,43 +112,33 @@ function start() {
   Controller.subscribe("leftTrigger", "Update", update);
   Controller.subscribe("leftTrigger", "Released", leftTriggerReleased);
   Events.onPhysicsUpdate(updateAim);
-}
+};
+
 function triggerPressed() {
   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
-  //Console log debugging
-  if (hitEntity) {
-    console.log("Hit node ID:", hitEntity.nodeID);
-    console.log("Hit unique ID:", hitEntity.uniqueID);
-    console.log("Hit type:", hitEntity.type);
-    console.log("Is one of our spheres:", spheres.includes(hitEntity));
-    console.log(
-      "Our sphere IDs:",
-      spheres.map((s) => s.nodeID),
-    );
-  } else {
-    console.log("Ray hit nothing");
-  }
-  startTime = Date.now();
+  rightStartTime = Date.now();
   rightHolding = true;
 
+  mySphere = undefined;
+  rightTarget = undefined;
+
   if (hitEntity && spheres.includes(hitEntity)) {
-    // We are pointing at one of our existing spheres
+    // Existing sphere: enlarge it
     rightTarget = hitEntity;
     rightStartScale = hitEntity.scale;
-    mySphere = undefined;
+
+    console.log("Enlarging existing sphere:", hitEntity.nodeID);
   } else {
-    // We are pointing at empty space or another object
-    rightTarget = undefined;
     diameter = 0.1;
 
-    spawnSphere();
+    const newSphere: Entity = spawnSphere();
 
-    if (mySphere) {
-      rightStartScale = mySphere.scale;
-    }
+    rightStartScale = newSphere.scale;
+
+    console.log("Spawned new sphere:", newSphere.nodeID);
   }
-}
+};
 
 function triggerReleased() {
   rightHolding = false;
@@ -158,7 +150,7 @@ function triggerReleased() {
   }
 
   rightTarget = undefined;
-}
+};
 
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
@@ -166,26 +158,28 @@ function leftTriggerPressed() {
   if (hitEntity && spheres.includes(hitEntity)) {
     leftTarget = hitEntity;
     leftStartScale = hitEntity.scale;
-    startTime = Date.now();
+    leftStartTime = Date.now();
     leftHolding = true;
   } else {
     leftTarget = undefined;
     leftHolding = false;
   }
-}
+};
 
 function leftTriggerReleased() {
   leftHolding = false;
   leftTarget = undefined;
-}
+};
 
 function update() {
-  const elapsedSeconds = (Date.now() - startTime) / 1000;
+  const rightElapsed = (Date.now() - rightStartTime) / 1000;
+  const leftElapsed = (Date.now() - leftStartTime) / 1000;
 
-  const growth = elapsedSeconds * 0.5;
+  const growth = rightElapsed * 0.5;
+  const shrink = leftElapsed * 0.5;
 
   if (rightHolding) {
-    const target = rightTarget ?? mySphere;
+    const target: Entity | undefined = rightTarget ?? mySphere;
 
     if (target) {
       target.scale = new Vector3(
@@ -195,15 +189,12 @@ function update() {
       );
     }
 
-    // Only move a newly spawned sphere.
     if (mySphere && !rightTarget) {
       mySphere.pos = rightRayCastData.aimPosition;
     }
   }
 
   if (leftHolding && leftTarget) {
-    const shrink = elapsedSeconds * 0.5;
-
     leftTarget.scale = new Vector3(
       Math.max(0.05, leftStartScale.x - shrink),
       Math.max(0.05, leftStartScale.y - shrink),
@@ -253,14 +244,14 @@ function updateAim() {
 
   drawRayCast(leftRayCastData, Player.leftHand);
 
-  if (rightHolding && mySphere) {
+  if (rightHolding && mySphere && !rightTarget) {
     mySphere.pos = rightRayCastData.aimPosition;
   }
 }
 
 // Sphere
-function spawnSphere() {
-  mySphere = spawnPrimitive.sphere(
+function spawnSphere(): Entity {
+  const sphere = spawnPrimitive.sphere(
     16,
     12,
     rightRayCastData.aimPosition,
@@ -273,5 +264,8 @@ function spawnSphere() {
     undefined,
   );
 
-  spheres.push(mySphere);
+  spheres.push(sphere);
+  mySphere = sphere;
+
+  return sphere;
 }
