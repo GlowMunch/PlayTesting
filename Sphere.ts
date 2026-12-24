@@ -197,6 +197,9 @@ function triggerReleased() {
     console.log("SPHERE STORED:", spheres.includes(mySphere));
 
     console.log("==========================");
+    
+    console.log("SPHERE ENTITY NODE ID:", mySphere.nodeID);
+    console.log("SPHERE COLLIDER NODE ID:", mySphere.collider.nodeID);
 
     mySphere = undefined;
   }

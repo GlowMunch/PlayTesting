@@ -92,24 +92,13 @@ function to(
 
     console.log("Payload nodeID:", payload.nodeID);
 
-    console.log(
-      "Hit position:",
-      payload.hitPosX,
-      payload.hitPosY,
-      payload.hitPosZ,
-    );
-
-    console.log(
-      "Hit normal:",
-      payload.normalX,
-      payload.normalY,
-      payload.normalZ,
-    );
-
     let entity: Entity | undefined;
 
     if (getEntity && payload.nodeID !== -1) {
       entity = Entity.getEntityByID(payload.nodeID);
+
+      console.log("RAYCAST NODE ID:", payload.nodeID);
+      console.log("LOOKUP RESULT:", Entity.getEntityByID(payload.nodeID));
 
       console.log("Resolved entity:", entity);
 
@@ -148,7 +137,7 @@ function to(
 
     return undefined;
   }
-};
+}
 //END TEST
 
 export type RayHit = {
