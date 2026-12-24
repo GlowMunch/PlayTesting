@@ -25,6 +25,8 @@ let leftTarget: Entity | undefined;
 let rightAimPosition = Vector3.zero;
 let leftAimPosition = Vector3.zero;
 let spheres: Entity[] = [];
+let rightStartScale = Vector3.one;
+let leftStartScale = Vector3.one;
 
 let colors: Color[] = [
     Color.purple,
@@ -54,11 +56,15 @@ function start() {
     Controller.subscribe("rightTrigger", "Pressed", triggerPressed);
     Controller.subscribe("rightTrigger", "Update", update);
     Controller.subscribe("rightTrigger", "Released", triggerReleased);
+    Controller.subscribe("leftTrigger", "Pressed", leftTriggerPressed);
+    Controller.subscribe("leftTrigger", "Update", update);
+    Controller.subscribe("leftTrigger", "Released", leftTriggerReleased);
     Events.onPhysicsUpdate(updateAim);
+
 }
 
 function triggerPressed() {
-    drawRayCast(
+    const hitEntity = drawRayCast(
         rightRayCastData,
         Player.rightHand
     );
@@ -66,8 +72,19 @@ function triggerPressed() {
     startTime = Date.now();
     rightHolding = true;
 
-    diameter = 0.1;
-    spawnSphere();
+    if (hitEntity && spheres.includes(hitEntity)) {
+        rightTarget = hitEntity;
+        rightStartScale = hitEntity.scale;
+        mySphere = undefined;
+    } else {
+        rightTarget = undefined;
+        diameter = 0.1;
+        spawnSphere();
+
+        if (mySphere) {
+            rightStartScale = mySphere.scale;
+        }
+    }
 }
 
 function triggerReleased() {
@@ -76,20 +93,59 @@ function triggerReleased() {
     if (mySphere) {
         mySphere.changeType("Physics");
         mySphere.collider.createSphere(0.5);
+        mySphere = undefined;
+    }
+
+    rightTarget = undefined;
+}
+
+function leftTriggerPressed() {
+    const hitEntity = drawRayCast(
+        leftRayCastData,
+        Player.leftHand
+    );
+
+    if (hitEntity && spheres.includes(hitEntity)) {
+        leftTarget = hitEntity;
+        leftStartScale = hitEntity.scale;
+        startTime = Date.now();
+        leftHolding = true;
+    } else {
+        leftTarget = undefined;
+        leftHolding = false;
     }
 }
 
+function leftTriggerReleased() {
+    leftHolding = false;
+    leftTarget = undefined;
+}
+
 function update() {
-    if (rightHolding && mySphere) {
-        const elapsedTime = Date.now() - startTime;
-        const elapsedSeconds = elapsedTime / 1000;
+    const elapsedSeconds =
+        (Date.now() - startTime) / 1000;
 
-        diameter = 0.1 + elapsedSeconds * 0.5;
+    const growth = elapsedSeconds * 0.5;
 
-        mySphere.scale = new Vector3(
-            diameter,
-            diameter,
-            diameter
+    if (rightHolding) {
+        const target = rightTarget ?? mySphere;
+
+        if (target) {
+            target.scale = new Vector3(
+                rightStartScale.x + growth,
+                rightStartScale.y + growth,
+                rightStartScale.z + growth
+            );
+        }
+    }
+
+    if (leftHolding && leftTarget) {
+        const shrink = elapsedSeconds * 0.5;
+
+        leftTarget.scale = new Vector3(
+            Math.max(0.05, leftStartScale.x - shrink),
+            Math.max(0.05, leftStartScale.y - shrink),
+            Math.max(0.05, leftStartScale.z - shrink)
         );
     }
 }
@@ -214,6 +270,10 @@ function updateAim() {
         leftRayCastData,
         Player.leftHand
     );
+
+    if (rightHolding && mySphere) {
+        mySphere.pos = rightRayCastData.aimPosition;
+    }
 }
 
 // Sphere
@@ -230,4 +290,6 @@ function spawnSphere() {
         "Animated",
         undefined
     );
+
+    spheres.push(mySphere);
 }
