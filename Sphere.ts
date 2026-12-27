@@ -255,22 +255,22 @@ function updateAim() {
 }
 
 // Sphere
-function spawnSphere(): Entity {
-  const sphere = spawnPrimitive.sphere(
-    16,
-    12,
-    rightRayCastData.aimPosition,
-    diameter,
-    Quaternion.one,
-    Color.blue,
-    1,
-    "None",
-    "Animated",
-    undefined,
-  );
+// function spawnSphere(): Entity {
+//   const sphere = spawnPrimitive.sphere(
+//     16,
+//     12,
+//     rightRayCastData.aimPosition,
+//     diameter,
+//     Quaternion.one,
+//     Color.blue,
+//     1,
+//     "None",
+//     "Animated",
+//     undefined,
+//   );
 
-  spheres.push(sphere);
-  mySphere = sphere;
+//   spheres.push(sphere);
+//   mySphere = sphere;
 
-  return sphere;
-}
+//   return sphere;
+// }
