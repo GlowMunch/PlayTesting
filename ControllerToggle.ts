@@ -1,26 +1,94 @@
+import { Color } from "./Yuu API/Basic Types/Color";
+import { Quaternion } from "./Yuu API/Basic Types/Quaternion";
 import { Vector3 } from "./Yuu API/Basic Types/Vector3";
-import { inWorldConsole } from "./Yuu API/Console";
+import { Player } from "./Yuu API/Player";
+import { Events } from "./Yuu API/Events";
+import { Entity } from "./Yuu API/Entity/Entity";
+import { spawnPrimitive } from "./Yuu API/SpawnPrimitive";
 import { registerStart } from "./Yuu API/RegisterStart";
 
 registerStart(start);
+
+let menuPanel: Entity;
+let menuButton1: Entity;
+let menuButton2: Entity;
+let menuButton3: Entity;
+
 function start() {
-  inWorldConsole.visible(true, new Vector3(0, 1.5, -1.5));
+  console.log("Wrist Menu Started");
 
-  console.log('Hello World!');
-  console.log("Controller Menu started.");
-  Godot.events.onControllerInput(onControllerInput);
+  // Menu background
+  menuPanel = spawnPrimitive.cube(
+    Vector3.zero,
+    new Vector3(0.18, 0.10, 0.012),
+    Quaternion.one,
+    Color.blue,
+    1,
+    false,
+    "Animated",
+    undefined
+  );
 
+  // Three menu buttons
+  menuButton1 = createButton();
+  menuButton2 = createButton();
+  menuButton3 = createButton();
+
+  Events.onUpdate(updateMenu);
 }
 
-let lastLoggedInputs: ControllerButtonPressed[] = [];
+function createButton(): Entity {
+  return spawnPrimitive.cube(
+    Vector3.zero,
+    new Vector3(0.035, 0.035, 0.018),
+    Quaternion.one,
+    Color.blue,
+    1,
+    false,
+    "Animated",
+    undefined
+  );
+}
 
-function onControllerInput(inputsPressed: ControllerButtonPressed[]) {
-  const changed =
-    inputsPressed.length !== lastLoggedInputs.length ||
-    inputsPressed.some(button => !lastLoggedInputs.includes(button));
+function updateMenu() {
+  const handPosition = Player.leftHand.position.get();
+  const handRotation = Player.leftHand.rotation.get();
+  const handUp = Player.leftHand.up.get();
+  const handRight = Player.leftHand.right.get();
+  const handForward = Player.leftHand.forward.get();
 
-  if (changed) {
-    console.log("Controller inputs detected:", inputsPressed);
-    lastLoggedInputs = [...inputsPressed];
+  if (
+    !handPosition ||
+    !handRotation ||
+    !handUp ||
+    !handRight ||
+    !handForward
+  ) {
+    return;
   }
+
+  // Position the -Wrist
+  const menuPosition = handPosition
+    .add(handUp.multiply(0.07))
+    .add(handForward.multiply(0.025));
+
+  // Rotate the menu with the controller
+  menuPanel.pos = menuPosition;
+  menuPanel.rot = handRotation;
+
+  // Position the buttons across the panel
+  menuButton1.pos = menuPosition
+    .add(handRight.multiply(-0.055))
+    .add(handForward.multiply(-0.012));
+
+  menuButton2.pos = menuPosition
+    .add(handForward.multiply(-0.012));
+
+  menuButton3.pos = menuPosition
+    .add(handRight.multiply(0.055))
+    .add(handForward.multiply(-0.012));
+
+  menuButton1.rot = handRotation;
+  menuButton2.rot = handRotation;
+  menuButton3.rot = handRotation;
 }
