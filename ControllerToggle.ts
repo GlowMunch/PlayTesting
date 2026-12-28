@@ -6,6 +6,7 @@ import { Events } from "./Yuu API/Events";
 import { Entity } from "./Yuu API/Entity/Entity";
 import { spawnPrimitive } from "./Yuu API/SpawnPrimitive";
 import { registerStart } from "./Yuu API/RegisterStart";
+import { Controller } from "./Yuu API/Controller";
 
 registerStart(start);
 
@@ -14,35 +15,52 @@ let menuButton1: Entity;
 let menuButton2: Entity;
 let menuButton3: Entity;
 
+function setMenuVisible(visible: boolean) {
+  menuPanel.visible.set(visible);
+  menuButton1.visible.set(visible);
+  menuButton2.visible.set(visible);
+  menuButton3.visible.set(visible);
+}
+
 function start() {
   console.log("Welcome! Spheres disabled. Testing menu and controller toggle.");
 
-  // Menu background
   menuPanel = spawnPrimitive.cube(
     Vector3.zero,
-    new Vector3(0.18, 0.1, 0.012),
+    new Vector3(0.18, 0.10, 0.012),
     Quaternion.one,
     Color.blue,
     1,
     false,
     "Animated",
-    undefined,
+    undefined
   );
 
-  // Three menu buttons
+  setMenuVisible(false);
+
+    // Three menu buttons
   menuButton1 = createButton();
   menuButton2 = createButton();
   menuButton3 = createButton();
 
+  Controller.subscribe("leftGrip", "Pressed", () => {
+    setMenuVisible(true);
+  });
+
+  Controller.subscribe("leftGrip", "Released", () => {
+    setMenuVisible(false);
+  });
+
   Events.onPhysicsUpdate(updateMenu);
 }
+
 
 function createButton(): Entity {
   return spawnPrimitive.cube(
     Vector3.zero,
     new Vector3(0.035, 0.035, 0.018),
     Quaternion.one,
-    Color.blue,
+    Color.green,
     1,
     false,
     "Animated",
