@@ -27,21 +27,21 @@ function start() {
 
   menuPanel = spawnPrimitive.cube(
     Vector3.zero,
-    new Vector3(0.18, 0.10, 0.012),
+    new Vector3(0.18, 0.1, 0.012),
     Quaternion.one,
     Color.blue,
     1,
     false,
     "Animated",
-    undefined
+    undefined,
   );
 
-  setMenuVisible(false);
-
-    // Three menu buttons
+  // Three menu buttons
   menuButton1 = createButton();
   menuButton2 = createButton();
   menuButton3 = createButton();
+
+  setMenuVisible(false);
 
   Controller.subscribe("leftGrip", "Pressed", () => {
     setMenuVisible(true);
@@ -53,7 +53,6 @@ function start() {
 
   Events.onPhysicsUpdate(updateMenu);
 }
-
 
 function createButton(): Entity {
   return spawnPrimitive.cube(
