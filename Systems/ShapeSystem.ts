@@ -1,0 +1,214 @@
+import { Vector3 } from "../Yuu API/Basic Types/Vector3";
+import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
+import { Color } from "../Yuu API/Basic Types/Color";
+import { Player } from "../Yuu API/Player";
+import { spawnPrimitive } from "../Yuu API/SpawnPrimitive";
+import { Entity } from "../Yuu API/Entity/Entity";
+
+import {
+  getSelectedShape,
+  getShapeForButton,
+  setSelectedShape,
+  ShapeType,
+} from "./ShapeSelection";
+
+import {
+  drawRayCast,
+  rightRayCastData,
+  leftRayCastData,
+} from "./RaySystem";
+
+let rightStartTime = 0;
+let leftStartTime = 0;
+
+let rightHolding = false;
+let leftHolding = false;
+
+let myShape: Entity | undefined;
+let myShapeType: ShapeType = "Sphere";
+
+let rightTarget: Entity | undefined;
+let leftTarget: Entity | undefined;
+
+let shapes: Entity[] = [];
+
+let rightStartScale = Vector3.one;
+let leftStartScale = Vector3.one;
+
+function spawnShape(): Entity {
+  const shapeType = getSelectedShape();
+  const position = rightRayCastData.aimPosition;
+
+  let shape: Entity;
+
+  if (shapeType === "Sphere") {
+    shape = spawnPrimitive.sphere(
+      16,
+      12,
+      position,
+      0.1,
+      Quaternion.one,
+      Color.blue,
+      1,
+      "None",
+      "Animated",
+      undefined,
+    );
+  } else if (shapeType === "Cone") {
+    shape = spawnPrimitive.cone(
+      16,
+      position,
+      0.1,
+      Quaternion.one,
+      Color.blue,
+      1,
+      "None",
+      "Animated",
+      undefined,
+    );
+  } else {
+    shape = spawnPrimitive.cube(
+      position,
+      new Vector3(0.1, 0.1, 0.1),
+      Quaternion.one,
+      Color.blue,
+      1,
+      false,
+      "Animated",
+      undefined,
+    );
+  }
+
+  shapes.push(shape);
+  myShape = shape;
+
+  return shape;
+}
+
+export function triggerPressed() {
+  const hitEntity = drawRayCast(
+    rightRayCastData,
+    Player.rightHand,
+  );
+
+  // Menu selection takes priority over creating or enlarging shapes.
+  const buttonShape = getShapeForButton(hitEntity);
+
+  if (buttonShape) {
+    setSelectedShape(buttonShape);
+    console.log("Selected shape:", buttonShape);
+    return;
+  }
+
+  rightStartTime = Date.now();
+  rightHolding = true;
+
+  myShape = undefined;
+  rightTarget = undefined;
+
+  const existingShape = hitEntity
+    ? shapes.find(
+        shape => shape.nodeID === hitEntity.nodeID,
+      )
+    : undefined;
+
+  if (existingShape) {
+    rightTarget = existingShape;
+    rightStartScale = existingShape.scale;
+  } else {
+    myShapeType = getSelectedShape();
+
+    const newShape = spawnShape();
+    rightStartScale = newShape.scale;
+  }
+}
+
+export function triggerReleased() {
+  rightHolding = false;
+
+  if (myShape) {
+    myShape.changeType("Physics");
+
+    if (myShapeType === "Sphere") {
+      myShape.collider.createSphere(0.5);
+    } else if (myShapeType === "Cube") {
+      myShape.collider.createBox(Vector3.one);
+    } else if (
+      myShapeType === "Cone" &&
+      myShape.mesh.nodeID
+    ) {
+      myShape.collider.createFromMeshNode(
+        myShape.mesh.nodeID,
+        "Convex",
+      );
+    }
+
+    myShape = undefined;
+  }
+
+  rightTarget = undefined;
+}
+
+export function leftTriggerPressed() {
+  const hitEntity = drawRayCast(
+    leftRayCastData,
+    Player.leftHand,
+  );
+
+  const existingShape = hitEntity
+    ? shapes.find(
+        shape => shape.nodeID === hitEntity.nodeID,
+      )
+    : undefined;
+
+  if (existingShape) {
+    leftTarget = existingShape;
+    leftStartScale = existingShape.scale;
+    leftStartTime = Date.now();
+    leftHolding = true;
+  } else {
+    leftTarget = undefined;
+    leftHolding = false;
+  }
+}
+
+export function leftTriggerReleased() {
+  leftHolding = false;
+  leftTarget = undefined;
+}
+
+export function updateShape() {
+  const rightElapsed =
+    (Date.now() - rightStartTime) / 1000;
+
+  const leftElapsed =
+    (Date.now() - leftStartTime) / 1000;
+
+  const growth = rightElapsed * 0.5;
+  const shrink = leftElapsed * 0.5;
+
+  if (rightHolding) {
+    const target = rightTarget ?? myShape;
+
+    if (target) {
+      target.scale = new Vector3(
+        rightStartScale.x + growth,
+        rightStartScale.y + growth,
+        rightStartScale.z + growth,
+      );
+    }
+
+    // Keep a newly-created shape at the right-hand ray position.
+    if (myShape && !rightTarget) {
+      myShape.pos = rightRayCastData.aimPosition;
+    }
+  }
+
+  if (leftHolding && leftTarget) {
+    leftTarget.scale = new Vector3(
+      Math.max(0.05, leftStartScale.x - shrink),
+      Math.max(0.05, leftStartScale.y - shrink),
+      Math.max(0.05, leftStartScale.z - shrink),
+    );
+  }
+}
