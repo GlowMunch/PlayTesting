@@ -66,12 +66,16 @@ function createTitle() {
 
   container.position = new Vector2(0.5, 0.2);
   container.scale = new Vector2(0.9, 0.2);
-  container.text = "CREATE SHAPE";
+  container.text = "SHAPE SELECTOR";
 
   layer.redraw();
 }
 
-function createShapeButton(shape: ShapeType, horizontalPosition: number) {
+
+function createShapeButton(
+  shape: ShapeType,
+  horizontalPosition: number,
+) {
   if (!wristMenu) {
     throw new Error("Wrist menu has not been initialized.");
   }
@@ -82,14 +86,56 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
   container.position = new Vector2(horizontalPosition, 0.57);
   container.scale = new Vector2(0.25, 0.48);
   container.isContainerDrawn = true;
-  container.text = shape.toUpperCase();
+
+  // Remove the button text.
+  container.text = undefined;
+
+  // Draw a shape icon instead.
+  container.customDrawFunctions.push((pos, element, style) => {
+    const x = pos.x;
+    const y = pos.y;
+    const size = 35;
+
+    if (shape === "Sphere") {
+      element.draw.circle(
+        pos,
+        size,
+        Color.blue,
+      );
+    }
+
+    else if (shape === "Cone") {
+      element.draw.polygon(
+        [
+          new Vector2(x, y - size),
+          new Vector2(x - size, y + size),
+          new Vector2(x + size, y + size),
+        ],
+        [Color.blue],
+      );
+    }
+
+    else if (shape === "Cube") {
+      element.draw.polygon(
+        [
+          new Vector2(x, y - size),
+          new Vector2(x + size, y - size / 2),
+          new Vector2(x + size, y + size / 2),
+          new Vector2(x, y + size),
+          new Vector2(x - size, y + size / 2),
+          new Vector2(x - size, y - size / 2),
+        ],
+        [Color.blue],
+      );
+    }
+  });
 
   layer.click.isClickable = true;
-
   layer.redraw();
 
   return layer;
 }
+
 
 function selectShape(shape: ShapeType) {
   setSelectedShape(shape);
