@@ -7,6 +7,7 @@ import { Entity } from "./Yuu API/Entity/Entity";
 import { spawnPrimitive } from "./Yuu API/SpawnPrimitive";
 import { registerStart } from "./Yuu API/RegisterStart";
 import { Controller } from "./Yuu API/Controller";
+import { registerShapeButton } from "./ShapeSelection";
 
 registerStart(start);
 
@@ -23,8 +24,6 @@ function setMenuVisible(visible: boolean) {
 }
 
 function start() {
-  console.log("Welcome! Spheres disabled. Testing menu and controller toggle.");
-
   menuPanel = spawnPrimitive.cube(
     Vector3.zero,
     new Vector3(0.18, 0.1, 0.012),
@@ -40,6 +39,10 @@ function start() {
   menuButton1 = createButton();
   menuButton2 = createButton();
   menuButton3 = createButton();
+
+  registerShapeButton("Sphere", menuButton1);
+  registerShapeButton("Cone", menuButton2);
+  registerShapeButton("Cube", menuButton3);
 
   setMenuVisible(false);
 

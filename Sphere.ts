@@ -9,6 +9,12 @@ import { Raycast } from "./Yuu API/Raycast";
 import { Entity } from "./Yuu API/Entity/Entity";
 // import { entityRayClick_Data } from "./Yuu API/EntityRayClick_Data";
 import { Events } from "./Yuu API/Events";
+import {
+  getSelectedShape,
+  getShapeForButton,
+  ShapeType,
+  setSelectedShape,
+} from "./ShapeSelection";
 
 registerStart(start);
 
@@ -17,12 +23,19 @@ let leftStartTime = 0;
 let diameter = 0.1;
 let rightHolding = false;
 let mySphere: Entity | undefined;
-let rightTarget: Entity | undefined;
 let leftHolding = false;
+
+let myShape: Entity | undefined;
+let myShapeType: ShapeType = "Sphere";
+let rightTarget: Entity | undefined;
 let leftTarget: Entity | undefined;
-let rightAimPosition = Vector3.zero;
-let leftAimPosition = Vector3.zero;
-let spheres: Entity[] = [];
+let shapes: Entity[] = [];
+
+// let rightAimPosition = Vector3.zero;
+// let leftAimPosition = Vector3.zero;
+
+// let spheres: Entity[] = [];
+
 let rightStartScale = Vector3.one;
 let leftStartScale = Vector3.one;
 let mode = 0;
@@ -117,36 +130,54 @@ const leftRayCastData: RayCastData = {
 function triggerPressed() {
   const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
+  // Check whether the ray is touching a wrist menu button
+  const buttonShape = getShapeForButton(hitEntity);
+
+  if (buttonShape) {
+    setSelectedShape(buttonShape);
+    console.log("Selected shape:", buttonShape);
+    return;
+  }
+
   rightStartTime = Date.now();
   rightHolding = true;
 
-  mySphere = undefined;
+  myShape = undefined;
   rightTarget = undefined;
 
-  const existingSphere = hitEntity
-    ? spheres.find((sphere) => sphere.nodeID === hitEntity.nodeID)
+  const existingShape = hitEntity
+    ? shapes.find((shape) => shape.nodeID === hitEntity.nodeID)
     : undefined;
 
-  if (existingSphere) {
-    rightTarget = existingSphere;
-    rightStartScale = existingSphere.scale;
-    console.log("Enlarging existing sphere:", existingSphere.nodeID);
+  if (existingShape) {
+    rightTarget = existingShape;
+    rightStartScale = existingShape.scale;
+    console.log("Enlarging existing shape:", existingShape.nodeID);
   } else {
     diameter = 0.1;
-    const newSphere: Entity = spawnSphere();
-    rightStartScale = newSphere.scale;
-    console.log("Spawned new sphere:", newSphere.nodeID);
+    myShapeType = getSelectedShape();
+
+    const newShape = spawnShape();
+    rightStartScale = newShape.scale;
+    console.log("Spawned:", myShapeType);
   }
 }
 
 function triggerReleased() {
   rightHolding = false;
 
-  if (mySphere) {
-    mySphere.changeType("Physics");
-    mySphere.collider.createSphere(0.5);
+  if (myShape) {
+    myShape.changeType("Physics");
 
-    mySphere = undefined;
+    if (myShapeType === "Sphere") {
+      myShape.collider.createSphere(0.5);
+    } else if (myShapeType === "Cube") {
+      myShape.collider.createBox(Vector3.one);
+    } else if (myShapeType === "Cone" && myShape.mesh.nodeID) {
+      myShape.collider.createFromMeshNode(myShape.mesh.nodeID, "Convex");
+    }
+
+    myShape = undefined;
   }
 
   rightTarget = undefined;
@@ -155,16 +186,16 @@ function triggerReleased() {
 function leftTriggerPressed() {
   const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
 
-  const existingSphere = hitEntity
-    ? spheres.find((sphere) => sphere.nodeID === hitEntity.nodeID)
+  const existingShape = hitEntity
+    ? shapes.find((shape) => shape.nodeID === hitEntity.nodeID)
     : undefined;
 
-  if (existingSphere) {
-    leftTarget = existingSphere;
-    leftStartScale = existingSphere.scale;
+  if (existingShape) {
+    leftTarget = existingShape;
+    leftStartScale = existingShape.scale;
     leftStartTime = Date.now();
     leftHolding = true;
-    console.log("Shrinking existing sphere:", existingSphere.nodeID);
+    console.log("Shrinking existing sphere:", existingShape.nodeID);
   } else {
     leftTarget = undefined;
     leftHolding = false;
@@ -184,7 +215,7 @@ function update() {
   const shrink = leftElapsed * 0.5;
 
   if (rightHolding) {
-    const target: Entity | undefined = rightTarget ?? mySphere;
+    const target: Entity | undefined = rightTarget ?? myShape;
 
     if (target) {
       target.scale = new Vector3(
@@ -194,8 +225,8 @@ function update() {
       );
     }
 
-    if (mySphere && !rightTarget) {
-      mySphere.pos = rightRayCastData.aimPosition;
+    if (myShape && !rightTarget) {
+      myShape.pos = rightRayCastData.aimPosition;
     }
   }
 
@@ -248,29 +279,58 @@ function updateAim() {
   drawRayCast(rightRayCastData, Player.rightHand);
 
   drawRayCast(leftRayCastData, Player.leftHand);
-
-  if (rightHolding && mySphere && !rightTarget) {
-    mySphere.pos = rightRayCastData.aimPosition;
+  
+  if (rightHolding && myShape && !rightTarget) {
+    myShape.pos = rightRayCastData.aimPosition;
   }
 }
 
-// Sphere
-// function spawnSphere(): Entity {
-//   const sphere = spawnPrimitive.sphere(
-//     16,
-//     12,
-//     rightRayCastData.aimPosition,
-//     diameter,
-//     Quaternion.one,
-//     Color.blue,
-//     1,
-//     "None",
-//     "Animated",
-//     undefined,
-//   );
+function spawnShape(): Entity {
+  const shapeType = getSelectedShape();
+  const position = rightRayCastData.aimPosition;
 
-//   spheres.push(sphere);
-//   mySphere = sphere;
+  let shape: Entity;
 
-//   return sphere;
-// }
+  if (shapeType === "Sphere") {
+    shape = spawnPrimitive.sphere(
+      16,
+      12,
+      position,
+      diameter,
+      Quaternion.one,
+      Color.blue,
+      1,
+      "None",
+      "Animated",
+      undefined,
+    );
+  } else if (shapeType === "Cone") {
+    shape = spawnPrimitive.cone(
+      16,
+      position,
+      diameter,
+      Quaternion.one,
+      Color.blue,
+      1,
+      "None",
+      "Animated",
+      undefined,
+    );
+  } else {
+    shape = spawnPrimitive.cube(
+      position,
+      new Vector3(diameter, diameter, diameter),
+      Quaternion.one,
+      Color.blue,
+      1,
+      false,
+      "Animated",
+      undefined,
+    );
+  }
+
+  shapes.push(shape);
+  myShape = shape;
+
+  return shape;
+}

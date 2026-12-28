@@ -76,7 +76,7 @@ function plane(drawSide: 'Front' | 'Back' | 'Both', pos: Vector3, scale: Vector3
 /**
  * Create A Sphere Entity
  * @param columns number of segments around the horizontal, minimum of 3
- * @param rows number of segments along the vertical, minimum of 2, 
+ * @param rows number of segments along the vertical, minimum of 2,
  * @param pos to be created at
  * @param scale to start at
  * @param rot to start at
@@ -381,7 +381,7 @@ function getSphere(columns: number, rows: number): [Vector3[], Vector2[], number
             if (indexC < c) {
               const left = eachRowsVertexIndexes[indexR - 1][indexC];
               const right = eachRowsVertexIndexes[indexR - 1][indexC + 1]
-  
+
               triangles.push(bottom, left, right);
             }
           });
