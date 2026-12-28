@@ -76,7 +76,7 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
     throw new Error("Wrist menu has not been initialized.");
   }
 
-  const layer = wristMenu.createLayer(shape,false);
+  const layer = wristMenu.createLayer(shape, false);
   const container = layer.containers[0];
 
   container.position = new Vector2(horizontalPosition, 0.57);
@@ -104,7 +104,6 @@ function updateSelectedButton(shape: ShapeType) {
   cubeLayer.tint.set(shape === "Cube" ? selectedTint : Color.white);
 }
 
-
 function updateMenu() {
   if (!wristMenu || !menuIsVisible) return;
 
@@ -124,8 +123,8 @@ function updateMenu() {
 
   wristMenu.entity.pos = menuPosition;
   wristMenu.entity.rot = handRotation.multiply(
-  Quaternion.fromEuler(new Vector3(0, 0, 90))
-);
+    Quaternion.fromEuler(new Vector3(0, 90, 0)),
+  );
 }
 
 export function showMenu() {
