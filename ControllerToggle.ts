@@ -32,12 +32,27 @@ let menuPanel: Entity;
 let menuButton1: Entity;
 let menuButton2: Entity;
 let menuButton3: Entity;
+let menuIsVisible = false;
 
 function setMenuVisible(visible: boolean) {
+  menuIsVisible = visible;
+
   menuPanel.visible.set(visible);
   menuButton1.visible.set(visible);
   menuButton2.visible.set(visible);
   menuButton3.visible.set(visible);
+
+  if (visible) {
+    updateMenu();
+  } else {
+    // Move buttons and their colliders out of reach
+    const hiddenPosition = new Vector3(0, -100, 0);
+
+    menuPanel.pos = hiddenPosition;
+    menuButton1.pos = hiddenPosition;
+    menuButton2.pos = hiddenPosition;
+    menuButton3.pos = hiddenPosition;
+  }
 }
 
 function start() {
@@ -88,6 +103,7 @@ function createButton(): Entity {
 }
 
 function updateMenu() {
+  if (!menuIsVisible) return;
   const handPosition = Player.leftHand.position.get();
   const handRotation = Player.leftHand.rotation.get();
   const handUp = Player.leftHand.up.get();
