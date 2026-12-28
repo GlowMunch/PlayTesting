@@ -15,18 +15,18 @@ let menuButton2: Entity;
 let menuButton3: Entity;
 
 function start() {
-  console.log("Wrist Menu Started");
+  console.log("Welcome! Spheres disabled. Testing menu and controller toggle.");
 
   // Menu background
   menuPanel = spawnPrimitive.cube(
     Vector3.zero,
-    new Vector3(0.18, 0.10, 0.012),
+    new Vector3(0.18, 0.1, 0.012),
     Quaternion.one,
     Color.blue,
     1,
     false,
     "Animated",
-    undefined
+    undefined,
   );
 
   // Three menu buttons
@@ -34,7 +34,7 @@ function start() {
   menuButton2 = createButton();
   menuButton3 = createButton();
 
-  Events.onUpdate(updateMenu);
+  Events.onPhysicsUpdate(updateMenu);
 }
 
 function createButton(): Entity {
@@ -46,7 +46,7 @@ function createButton(): Entity {
     1,
     false,
     "Animated",
-    undefined
+    undefined,
   );
 }
 
@@ -57,13 +57,7 @@ function updateMenu() {
   const handRight = Player.leftHand.right.get();
   const handForward = Player.leftHand.forward.get();
 
-  if (
-    !handPosition ||
-    !handRotation ||
-    !handUp ||
-    !handRight ||
-    !handForward
-  ) {
+  if (!handPosition || !handRotation || !handUp || !handRight || !handForward) {
     return;
   }
 
@@ -81,8 +75,7 @@ function updateMenu() {
     .add(handRight.multiply(-0.055))
     .add(handForward.multiply(-0.012));
 
-  menuButton2.pos = menuPosition
-    .add(handForward.multiply(-0.012));
+  menuButton2.pos = menuPosition.add(handForward.multiply(-0.012));
 
   menuButton3.pos = menuPosition
     .add(handRight.multiply(0.055))
