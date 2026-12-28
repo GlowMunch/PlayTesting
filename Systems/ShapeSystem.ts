@@ -1,23 +1,16 @@
-
 import { Vector3 } from "../Yuu API/Basic Types/Vector3";
 import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
 import { Color } from "../Yuu API/Basic Types/Color";
 import { Player } from "../Yuu API/Player";
 import { spawnPrimitive } from "../Yuu API/SpawnPrimitive";
 import { Entity } from "../Yuu API/Entity/Entity";
-
+import { isWristMenuEntity } from "./WristMenu";
 import {
   getSelectedShape,
-  getShapeForButton,
-  setSelectedShape,
   ShapeType,
 } from "./ShapeSelection";
 
-import {
-  drawRayCast,
-  rightRayCastData,
-  leftRayCastData,
-} from "./RaySystem";
+import { drawRayCast, rightRayCastData, leftRayCastData } from "./RaySystem";
 
 let selectingMenuButton = false;
 
@@ -38,7 +31,6 @@ let shapes: Entity[] = [];
 let rightStartScale = Vector3.one;
 let leftStartScale = Vector3.one;
 
-
 // CREATE A SHAPE
 function spawnShape(): Entity {
   const shapeType = myShapeType;
@@ -48,7 +40,8 @@ function spawnShape(): Entity {
 
   if (shapeType === "Sphere") {
     shape = spawnPrimitive.sphere(
-      16, 12,
+      16,
+      12,
       position,
       0.1,
       Quaternion.one,
@@ -89,7 +82,6 @@ function spawnShape(): Entity {
   return shape;
 }
 
-
 // RIGHT TRIGGER PRESSED
 export function triggerPressed() {
   selectingMenuButton = false;
@@ -99,13 +91,12 @@ export function triggerPressed() {
     Player.rightHand,
   );
 
-  // Check menu buttons first.
-  const buttonShape = getShapeForButton(hitEntity);
-
-  if (buttonShape) {
+  // The UI menu handles its own button clicks.
+  if (isWristMenuEntity(hitEntity)) {
     selectingMenuButton = true;
-    setSelectedShape(buttonShape);
-    console.log("Selected shape:", buttonShape);
+    rightHolding = false;
+    rightTarget = undefined;
+    myShape = undefined;
     return;
   }
 
@@ -117,7 +108,7 @@ export function triggerPressed() {
 
   const existingShape = hitEntity
     ? shapes.find(
-        shape => shape.nodeID === hitEntity.nodeID,
+        (shape) => shape.nodeID === hitEntity.nodeID,
       )
     : undefined;
 
@@ -131,7 +122,6 @@ export function triggerPressed() {
     rightStartScale = newShape.scale;
   }
 }
-
 
 // RIGHT TRIGGER RELEASED
 export function triggerReleased() {
@@ -149,14 +139,8 @@ export function triggerReleased() {
       myShape.collider.createSphere(0.5);
     } else if (myShapeType === "Cube") {
       myShape.collider.createBox(Vector3.one);
-    } else if (
-      myShapeType === "Cone" &&
-      myShape.mesh.nodeID
-    ) {
-      myShape.collider.createFromMeshNode(
-        myShape.mesh.nodeID,
-        "Convex",
-      );
+    } else if (myShapeType === "Cone" && myShape.mesh.nodeID) {
+      myShape.collider.createFromMeshNode(myShape.mesh.nodeID, "Convex");
     }
 
     myShape = undefined;
@@ -165,18 +149,12 @@ export function triggerReleased() {
   rightTarget = undefined;
 }
 
-
 // LEFT TRIGGER PRESSED
 export function leftTriggerPressed() {
-  const hitEntity = drawRayCast(
-    leftRayCastData,
-    Player.leftHand,
-  );
+  const hitEntity = drawRayCast(leftRayCastData, Player.leftHand);
 
   const existingShape = hitEntity
-    ? shapes.find(
-        shape => shape.nodeID === hitEntity.nodeID,
-      )
+    ? shapes.find((shape) => shape.nodeID === hitEntity.nodeID)
     : undefined;
 
   if (existingShape) {
@@ -190,23 +168,19 @@ export function leftTriggerPressed() {
   }
 }
 
-
 // LEFT TRIGGER RELEASED
 export function leftTriggerReleased() {
   leftHolding = false;
   leftTarget = undefined;
 }
 
-
 // UPDATE GROWTH AND SHRINKING
 export function updateShape() {
   if (selectingMenuButton) return;
 
-  const rightElapsed =
-    (Date.now() - rightStartTime) / 1000;
+  const rightElapsed = (Date.now() - rightStartTime) / 1000;
 
-  const leftElapsed =
-    (Date.now() - leftStartTime) / 1000;
+  const leftElapsed = (Date.now() - leftStartTime) / 1000;
 
   const growth = rightElapsed * 0.5;
   const shrink = leftElapsed * 0.5;

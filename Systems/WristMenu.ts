@@ -1,122 +1,149 @@
-import { Color } from "../Yuu API/Basic Types/Color";
-import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
+import { Vector2 } from "../Yuu API/Basic Types/Vector2";
 import { Vector3 } from "../Yuu API/Basic Types/Vector3";
+import { Color } from "../Yuu API/Basic Types/Color";
 import { Player } from "../Yuu API/Player";
 import { Events } from "../Yuu API/Events";
-import { Entity } from "../Yuu API/Entity/Entity";
-import { spawnPrimitive } from "../Yuu API/SpawnPrimitive";
 import { registerStart } from "../Yuu API/RegisterStart";
-import { registerShapeButton } from "./ShapeSelection";
+import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
+
+import { Menu } from "../Yuu API/UI/Menu";
+import { DefaultMenuStyles } from "../Yuu API/UI/DefaultMenuStyles";
+
+import { setSelectedShape, ShapeType } from "./ShapeSelection";
 
 registerStart(start);
 
-let menuPanel: Entity;
-let menuButton1: Entity;
-let menuButton2: Entity;
-let menuButton3: Entity;
+let wristMenu: Menu | undefined;
 let menuIsVisible = false;
 
-function setMenuVisible(visible: boolean) {
-  menuIsVisible = visible;
+let sphereLayer: ReturnType<Menu["createLayer"]>;
+let coneLayer: ReturnType<Menu["createLayer"]>;
+let cubeLayer: ReturnType<Menu["createLayer"]>;
 
-  menuPanel.visible.set(visible);
-  menuButton1.visible.set(visible);
-  menuButton2.visible.set(visible);
-  menuButton3.visible.set(visible);
+const MENU_WIDTH = 600;
+const MENU_HEIGHT = 300;
 
-  if (visible) {
-    updateMenu();
-  } else {
-    // Move buttons and their colliders out of reach
-    const hiddenPosition = new Vector3(0, -100, 0);
-
-    menuPanel.pos = hiddenPosition;
-    menuButton1.pos = hiddenPosition;
-    menuButton2.pos = hiddenPosition;
-    menuButton3.pos = hiddenPosition;
-  }
-}
+const selectedTint = new Color(0.65, 0.85, 1, 1);
 
 function start() {
-  menuPanel = spawnPrimitive.cube(
+  // Change this theme if you prefer another DefaultMenuStyles option.
+  const style = DefaultMenuStyles.sleek.getDark();
+
+  wristMenu = new Menu(
     Vector3.zero,
-    new Vector3(0.18, 0.1, 0.012),
     Quaternion.one,
-    Color.blue,
-    1,
-    false,
-    "Animated",
-    undefined,
+    MENU_WIDTH,
+    MENU_HEIGHT,
+    style,
   );
 
-  // Menu buttons
-  menuButton1 = createButton();
-  menuButton2 = createButton();
-  menuButton3 = createButton();
+  // Hide the close button; the left grip controls visibility.
+  wristMenu.setCloseButtonVisibility(false);
 
-  registerShapeButton("Sphere", menuButton1);
-  registerShapeButton("Cone", menuButton2);
-  registerShapeButton("Cube", menuButton3);
+  createTitle();
 
-  setMenuVisible(false);
+  sphereLayer = createShapeButton("Sphere", 0.2);
+  coneLayer = createShapeButton("Cone", 0.5);
+  cubeLayer = createShapeButton("Cube", 0.8);
+
+  sphereLayer.click.onClick = () => selectShape("Sphere");
+  coneLayer.click.onClick = () => selectShape("Cone");
+  cubeLayer.click.onClick = () => selectShape("Cube");
+
+  updateSelectedButton("Sphere");
+
+  wristMenu.entity.visible.set(false);
+  wristMenu.entity.collidable.set(false);
 
   Events.onPhysicsUpdate(updateMenu);
 }
 
-function createButton(): Entity {
-  return spawnPrimitive.cube(
-    Vector3.zero,
-    new Vector3(0.035, 0.035, 0.018),
-    Quaternion.one,
-    Color.green,
-    1,
-    true,
-    "Animated",
-    undefined,
-  );
+function createTitle() {
+  if (!wristMenu) return;
+
+  const layer = wristMenu.createLayer("Title", false);
+  const container = layer.containers[0];
+
+  container.position = new Vector2(0.5, 0.2);
+  container.scale = new Vector2(0.9, 0.2);
+  container.text = "CREATE SHAPE";
+
+  layer.redraw();
+}
+
+function createShapeButton(shape: ShapeType, horizontalPosition: number) {
+  if (!wristMenu) {
+    throw new Error("Wrist menu has not been initialized.");
+  }
+
+  const layer = wristMenu.createLayer(shape,false);
+  const container = layer.containers[0];
+
+  container.position = new Vector2(horizontalPosition, 0.57);
+  container.scale = new Vector2(0.25, 0.48);
+  container.isContainerDrawn = true;
+  container.text = shape.toUpperCase();
+
+  layer.click.isClickable = true;
+
+  layer.redraw();
+
+  return layer;
+}
+
+function selectShape(shape: ShapeType) {
+  setSelectedShape(shape);
+  updateSelectedButton(shape);
+}
+
+function updateSelectedButton(shape: ShapeType) {
+  sphereLayer.tint.set(shape === "Sphere" ? selectedTint : Color.white);
+
+  coneLayer.tint.set(shape === "Cone" ? selectedTint : Color.white);
+
+  cubeLayer.tint.set(shape === "Cube" ? selectedTint : Color.white);
 }
 
 function updateMenu() {
-  if (!menuIsVisible) return;
+  if (!wristMenu || !menuIsVisible) return;
+
   const handPosition = Player.leftHand.position.get();
   const handRotation = Player.leftHand.rotation.get();
   const handUp = Player.leftHand.up.get();
-  const handRight = Player.leftHand.right.get();
   const handForward = Player.leftHand.forward.get();
 
-  if (!handPosition || !handRotation || !handUp || !handRight || !handForward) {
+  if (!handPosition || !handRotation || !handUp || !handForward) {
     return;
   }
 
-  // Position the -Wrist
   const menuPosition = handPosition
-    .add(handUp.multiply(0.07))
+    .add(handUp.multiply(0.075))
     .add(handForward.multiply(0.025));
 
-  // Rotate the menu with the controller
-  menuPanel.pos = menuPosition;
-  menuPanel.rot = handRotation;
-
-  // Position the buttons across the panel
-  menuButton1.pos = menuPosition
-    .add(handRight.multiply(-0.055))
-    .add(handForward.multiply(-0.012));
-
-  menuButton2.pos = menuPosition.add(handForward.multiply(-0.012));
-
-  menuButton3.pos = menuPosition
-    .add(handRight.multiply(0.055))
-    .add(handForward.multiply(-0.012));
-
-  menuButton1.rot = handRotation;
-  menuButton2.rot = handRotation;
-  menuButton3.rot = handRotation;
+  wristMenu.entity.pos = menuPosition;
+  wristMenu.entity.rot = handRotation;
 }
 
 export function showMenu() {
-  setMenuVisible(true);
+  if (!wristMenu) return;
+
+  menuIsVisible = true;
+  wristMenu.entity.visible.set(true);
+  wristMenu.entity.collidable.set(true);
+
+  updateMenu();
 }
 
 export function hideMenu() {
-  setMenuVisible(false);
+  if (!wristMenu) return;
+
+  menuIsVisible = false;
+  wristMenu.entity.visible.set(false);
+  wristMenu.entity.collidable.set(false);
+}
+
+export function isWristMenuEntity(entity: { nodeID?: number } | undefined) {
+  if (!entity || !wristMenu) return false;
+
+  return entity.nodeID === wristMenu.entity.nodeID;
 }
