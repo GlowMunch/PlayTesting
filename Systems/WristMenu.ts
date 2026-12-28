@@ -111,19 +111,21 @@ function updateMenu() {
   const handRotation = Player.leftHand.rotation.get();
   const handUp = Player.leftHand.up.get();
   const handForward = Player.leftHand.forward.get();
+  const handRight = Player.leftHand.right.get();
 
-  if (!handPosition || !handRotation || !handUp || !handForward) {
+  if (!handPosition || !handRotation || !handUp || !handForward || !handRight)  {
     return;
   }
 
   //Location of menu in relation to contoller
   const menuPosition = handPosition
     .add(handUp.multiply(0.075))
-    .add(handForward.multiply(0.025));
+    .add(handForward.multiply(0.025))
+    .add(handRight.multiply(-.05));
 
   wristMenu.entity.pos = menuPosition;
   wristMenu.entity.rot = handRotation.multiply(
-    Quaternion.fromEuler(new Vector3(0, 90, 0)),
+    Quaternion.fromEuler(new Vector3(0, 120, 0)),
   );
 }
 
