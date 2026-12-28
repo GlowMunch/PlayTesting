@@ -104,6 +104,7 @@ function updateSelectedButton(shape: ShapeType) {
   cubeLayer.tint.set(shape === "Cube" ? selectedTint : Color.white);
 }
 
+
 function updateMenu() {
   if (!wristMenu || !menuIsVisible) return;
 
@@ -116,12 +117,15 @@ function updateMenu() {
     return;
   }
 
+  //Location of menu in relation to contoller
   const menuPosition = handPosition
     .add(handUp.multiply(0.075))
     .add(handForward.multiply(0.025));
 
   wristMenu.entity.pos = menuPosition;
-  wristMenu.entity.rot = handRotation;
+  wristMenu.entity.rot = handRotation.multiply(
+  Quaternion.fromEuler(new Vector3(0, 0, 90))
+);
 }
 
 export function showMenu() {
