@@ -8,6 +8,23 @@ import { spawnPrimitive } from "./Yuu API/SpawnPrimitive";
 import { registerStart } from "./Yuu API/RegisterStart";
 import { Controller } from "./Yuu API/Controller";
 import { registerShapeButton } from "./ShapeSelection";
+let colors: Color[] = [
+  Color.purple,
+  Color.magenta,
+  Color.lavender,
+  Color.pink,
+  Color.red,
+  Color.orange,
+  Color.yellow,
+  Color.green,
+  Color.cyan,
+  Color.blue,
+  Color.black,
+  Color.darkGray,
+  Color.gray,
+  Color.lightGray,
+  Color.white,
+];
 
 registerStart(start);
 
@@ -35,7 +52,7 @@ function start() {
     undefined,
   );
 
-  // Three menu buttons
+  // Menu buttons
   menuButton1 = createButton();
   menuButton2 = createButton();
   menuButton3 = createButton();
@@ -64,7 +81,7 @@ function createButton(): Entity {
     Quaternion.one,
     Color.green,
     1,
-    false,
+    true,
     "Animated",
     undefined,
   );

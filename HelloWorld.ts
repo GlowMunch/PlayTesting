@@ -8,5 +8,5 @@ registerStart(start);
 function start() {
   inWorldConsole.visible(true, new Vector3(0, 1.5, -1.5));
 
-  console.log('Welcome to the Playground! Currently testing resizing shapes and controller menu selector :)');
+  console.log('Welcome to the Playground! Currently testing resizing shapes and controller menu(leftGrip) selector :)');
 }

@@ -39,23 +39,6 @@ let shapes: Entity[] = [];
 let rightStartScale = Vector3.one;
 let leftStartScale = Vector3.one;
 let mode = 0;
-let colors: Color[] = [
-  Color.purple,
-  Color.magenta,
-  Color.lavender,
-  Color.pink,
-  Color.red,
-  Color.orange,
-  Color.yellow,
-  Color.green,
-  Color.cyan,
-  Color.blue,
-  Color.black,
-  Color.darkGray,
-  Color.gray,
-  Color.lightGray,
-  Color.white,
-];
 
 function start() {
   Controller.subscribe("rightTrigger", "Pressed", triggerPressed);
@@ -279,7 +262,7 @@ function updateAim() {
   drawRayCast(rightRayCastData, Player.rightHand);
 
   drawRayCast(leftRayCastData, Player.leftHand);
-  
+
   if (rightHolding && myShape && !rightTarget) {
     myShape.pos = rightRayCastData.aimPosition;
   }
