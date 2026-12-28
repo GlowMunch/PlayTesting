@@ -119,7 +119,7 @@ function updateMenu() {
 
   //Location of menu in relation to contoller
   const menuPosition = handPosition
-    .add(handUp.multiply(0.075))
+    .add(handUp.multiply(0.1))
     .add(handForward.multiply(0.025))
     .add(handRight.multiply(-.05));
 
