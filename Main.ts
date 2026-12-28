@@ -1,5 +1,9 @@
 import { runStart } from "./Yuu API/RegisterStart";
-
+import "./Systems/ShapeSelection";
+import "./Systems/RaySystem";
+import "./Systems/ShapeSystem";
+import "./Systems/WristMenu";
+import "./Systems/ControllerSystem";
 
 runStart();
 

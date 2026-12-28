@@ -1,3 +1,4 @@
+
 import { Vector3 } from "../Yuu API/Basic Types/Vector3";
 import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
 import { Color } from "../Yuu API/Basic Types/Color";
@@ -18,6 +19,8 @@ import {
   leftRayCastData,
 } from "./RaySystem";
 
+let selectingMenuButton = false;
+
 let rightStartTime = 0;
 let leftStartTime = 0;
 
@@ -35,16 +38,17 @@ let shapes: Entity[] = [];
 let rightStartScale = Vector3.one;
 let leftStartScale = Vector3.one;
 
+
+// CREATE A SHAPE
 function spawnShape(): Entity {
-  const shapeType = getSelectedShape();
+  const shapeType = myShapeType;
   const position = rightRayCastData.aimPosition;
 
   let shape: Entity;
 
   if (shapeType === "Sphere") {
     shape = spawnPrimitive.sphere(
-      16,
-      12,
+      16, 12,
       position,
       0.1,
       Quaternion.one,
@@ -85,16 +89,21 @@ function spawnShape(): Entity {
   return shape;
 }
 
+
+// RIGHT TRIGGER PRESSED
 export function triggerPressed() {
+  selectingMenuButton = false;
+
   const hitEntity = drawRayCast(
     rightRayCastData,
     Player.rightHand,
   );
 
-  // Menu selection takes priority over creating or enlarging shapes.
+  // Check menu buttons first.
   const buttonShape = getShapeForButton(hitEntity);
 
   if (buttonShape) {
+    selectingMenuButton = true;
     setSelectedShape(buttonShape);
     console.log("Selected shape:", buttonShape);
     return;
@@ -123,7 +132,14 @@ export function triggerPressed() {
   }
 }
 
+
+// RIGHT TRIGGER RELEASED
 export function triggerReleased() {
+  if (selectingMenuButton) {
+    selectingMenuButton = false;
+    return;
+  }
+
   rightHolding = false;
 
   if (myShape) {
@@ -149,6 +165,8 @@ export function triggerReleased() {
   rightTarget = undefined;
 }
 
+
+// LEFT TRIGGER PRESSED
 export function leftTriggerPressed() {
   const hitEntity = drawRayCast(
     leftRayCastData,
@@ -172,12 +190,18 @@ export function leftTriggerPressed() {
   }
 }
 
+
+// LEFT TRIGGER RELEASED
 export function leftTriggerReleased() {
   leftHolding = false;
   leftTarget = undefined;
 }
 
+
+// UPDATE GROWTH AND SHRINKING
 export function updateShape() {
+  if (selectingMenuButton) return;
+
   const rightElapsed =
     (Date.now() - rightStartTime) / 1000;
 
@@ -187,6 +211,7 @@ export function updateShape() {
   const growth = rightElapsed * 0.5;
   const shrink = leftElapsed * 0.5;
 
+  // Right trigger: grow shape
   if (rightHolding) {
     const target = rightTarget ?? myShape;
 
@@ -198,12 +223,13 @@ export function updateShape() {
       );
     }
 
-    // Keep a newly-created shape at the right-hand ray position.
+    // Follow the right-hand ray while creating.
     if (myShape && !rightTarget) {
       myShape.pos = rightRayCastData.aimPosition;
     }
   }
 
+  // Left trigger: shrink shape
   if (leftHolding && leftTarget) {
     leftTarget.scale = new Vector3(
       Math.max(0.05, leftStartScale.x - shrink),

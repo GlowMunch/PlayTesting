@@ -9,10 +9,7 @@ import {
   updateShape,
 } from "./ShapeSystem";
 
-import {
-  showMenu,
-  hideMenu,
-} from "./WristMenu";
+import { showMenu, hideMenu } from "./WristMenu";
 
 registerStart(start);
 
