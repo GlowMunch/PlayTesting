@@ -8,5 +8,9 @@ registerStart(start);
 function start() {
   inWorldConsole.visible(true, new Vector3(0, 1.5, -1.5));
 
-  console.log('Welcome to the Playground! Currently testing resizing shapes and controller menu(leftGrip) selector :)');
+  console.log(`Welcome to the Playground! Currently testing resizing shapes.
+  Press and hold rightTrigger to create and enlage shape,
+  leftTrigger to shrink shape and controller menu(leftGrip) for shape selector :)
+  Grab created objects using rightGrip`);
+
 }
