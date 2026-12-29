@@ -10,20 +10,20 @@ import { Entity } from "../Yuu API/Entity/Entity";
 
 let grabbedShape: Entity | undefined;
 
-let handOffset = Vector3.zero;
-let previousHandPosition = Vector3.zero;
+let grabDistance = 0;
+let grabOffset = Vector3.zero;
+
+let previousTargetPosition = Vector3.zero;
 let handVelocity = Vector3.zero;
 let previousTime = 0;
 
 // RIGHT GRIP PRESSED
 export function grabPressed() {
-  // Find what the right-hand ray is pointing at.
   const hitEntity = drawRayCast(
     rightRayCastData,
     Player.rightHand,
   );
 
-  // Only allow shapes created by our system.
   const shape = getTrackedShape(hitEntity);
 
   if (!shape) return;
@@ -33,14 +33,18 @@ export function grabPressed() {
   const handPosition =
     Player.rightHand.position.get() ?? Vector3.zero;
 
-  // Keep the shape at its current distance from the hand.
-  handOffset = shape.pos.subtract(handPosition);
+  // Remember how far along the ray the shape was grabbed.
+  grabDistance = rightRayCastData.distance;
 
-  previousHandPosition = handPosition;
+  // Preserve the shape's position relative to the ray hit.
+  grabOffset = shape.pos.subtract(
+    rightRayCastData.aimPosition,
+  );
+
+  previousTargetPosition = shape.pos;
   previousTime = Date.now();
   handVelocity = Vector3.zero;
 
-  // Temporarily disable physics while moving it.
   grabbedShape.changeType("Animated");
 }
 
@@ -51,22 +55,30 @@ export function updateGrab() {
   const handPosition =
     Player.rightHand.position.get() ?? Vector3.zero;
 
+  const handForward =
+    Player.rightHand.forward.get() ?? Vector3.zero;
+
+  // Calculate the position along the controller's ray.
+  const rayPosition = handPosition.add(
+    handForward.multiply(grabDistance),
+  );
+
+  // Preserve the original grab offset.
+  const targetPosition = rayPosition.add(grabOffset);
+
+  grabbedShape.pos = targetPosition;
+
+  // Calculate movement velocity for throwing.
   const currentTime = Date.now();
   const elapsed = currentTime - previousTime;
 
-  // Follow the controller while preserving the offset.
-  grabbedShape.pos = handPosition.add(handOffset);
-
-  // Estimate hand velocity for throwing.
   if (elapsed > 0) {
-    const movement = handPosition.subtract(
-      previousHandPosition,
-    );
-
-    handVelocity = movement.multiply(1000 / elapsed);
+    handVelocity = targetPosition
+      .subtract(previousTargetPosition)
+      .multiply(1000 / elapsed);
   }
 
-  previousHandPosition = handPosition;
+  previousTargetPosition = targetPosition;
   previousTime = currentTime;
 }
 
@@ -75,13 +87,10 @@ export function grabReleased() {
   if (!grabbedShape) return;
 
   const shape = grabbedShape;
-
   grabbedShape = undefined;
 
-  // Restore its physics and collider.
   restoreShapePhysics(shape);
 
-  // Give it the hand's movement velocity.
   shape.velocity.set(handVelocity);
 
   handVelocity = Vector3.zero;

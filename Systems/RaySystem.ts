@@ -14,6 +14,7 @@ export type RayCastData = {
   pointer: Entity;
   previewSphere: Entity;
   aimPosition: Vector3;
+  distance: number;
 };
 
 export const rightRayCastData: RayCastData = {
@@ -39,6 +40,7 @@ export const rightRayCastData: RayCastData = {
     "Empty",
     undefined,
   ),
+  distance: 3.5,
 };
 
 export const leftRayCastData: RayCastData = {
@@ -64,6 +66,7 @@ export const leftRayCastData: RayCastData = {
     "Empty",
     undefined,
   ),
+  distance: 3.5,
 };
 
 function start() {
@@ -98,7 +101,7 @@ export function drawRayCast(
     perHandData.aimPosition,
     0.5,
   );
-
+  perHandData.distance = rayDistance;
   perHandData.pointer.pos = rayMidpoint;
   perHandData.pointer.scale = new Vector3(
     0.001,
