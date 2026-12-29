@@ -71,11 +71,7 @@ function createTitle() {
   layer.redraw();
 }
 
-
-function createShapeButton(
-  shape: ShapeType,
-  horizontalPosition: number,
-) {
+function createShapeButton(shape: ShapeType, horizontalPosition: number) {
   if (!wristMenu) {
     throw new Error("Wrist menu has not been initialized.");
   }
@@ -97,14 +93,8 @@ function createShapeButton(
     const size = 35;
 
     if (shape === "Sphere") {
-      element.draw.circle(
-        pos,
-        size,
-        Color.blue,
-      );
-    }
-
-    else if (shape === "Cone") {
+      element.draw.circle(pos, size, Color.blue);
+    } else if (shape === "Cone") {
       element.draw.polygon(
         [
           new Vector2(x, y - size),
@@ -113,9 +103,7 @@ function createShapeButton(
         ],
         [Color.blue],
       );
-    }
-
-    else if (shape === "Cube") {
+    } else if (shape === "Cube") {
       element.draw.polygon(
         [
           new Vector2(x, y - size),
@@ -135,7 +123,6 @@ function createShapeButton(
 
   return layer;
 }
-
 
 function selectShape(shape: ShapeType) {
   setSelectedShape(shape);
@@ -159,7 +146,7 @@ function updateMenu() {
   const handForward = Player.leftHand.forward.get();
   const handRight = Player.leftHand.right.get();
 
-  if (!handPosition || !handRotation || !handUp || !handForward || !handRight)  {
+  if (!handPosition || !handRotation || !handUp || !handForward || !handRight) {
     return;
   }
 
@@ -167,7 +154,7 @@ function updateMenu() {
   const menuPosition = handPosition
     .add(handUp.multiply(0.125))
     .add(handForward.multiply(0.025))
-    .add(handRight.multiply(-.05));
+    .add(handRight.multiply(-0.05));
 
   wristMenu.entity.pos = menuPosition;
   wristMenu.entity.rot = handRotation.multiply(

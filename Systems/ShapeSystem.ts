@@ -5,29 +5,20 @@ import { Player } from "../Yuu API/Player";
 import { spawnPrimitive } from "../Yuu API/SpawnPrimitive";
 import { Entity } from "../Yuu API/Entity/Entity";
 import { isWristMenuEntity } from "./WristMenu";
-import {
-  getSelectedShape,
-  ShapeType,
-} from "./ShapeSelection";
-
+import { getSelectedShape, ShapeType } from "./ShapeSelection";
 import { drawRayCast, rightRayCastData, leftRayCastData } from "./RaySystem";
 
 let selectingMenuButton = false;
-
 let rightStartTime = 0;
 let leftStartTime = 0;
-
 let rightHolding = false;
 let leftHolding = false;
-
 let myShape: Entity | undefined;
 let myShapeType: ShapeType = "Sphere";
-
 let rightTarget: Entity | undefined;
 let leftTarget: Entity | undefined;
-
 let shapes: Entity[] = [];
-
+const shapeTypes = new Map<Entity, ShapeType>();
 let rightStartScale = Vector3.one;
 let leftStartScale = Vector3.one;
 
@@ -77,6 +68,7 @@ function spawnShape(): Entity {
   }
 
   shapes.push(shape);
+  shapeTypes.set(shape, shapeType);
   myShape = shape;
 
   return shape;
@@ -86,10 +78,7 @@ function spawnShape(): Entity {
 export function triggerPressed() {
   selectingMenuButton = false;
 
-  const hitEntity = drawRayCast(
-    rightRayCastData,
-    Player.rightHand,
-  );
+  const hitEntity = drawRayCast(rightRayCastData, Player.rightHand);
 
   // The UI menu handles its own button clicks.
   if (isWristMenuEntity(hitEntity)) {
@@ -107,9 +96,7 @@ export function triggerPressed() {
   rightTarget = undefined;
 
   const existingShape = hitEntity
-    ? shapes.find(
-        (shape) => shape.nodeID === hitEntity.nodeID,
-      )
+    ? shapes.find((shape) => shape.nodeID === hitEntity.nodeID)
     : undefined;
 
   if (existingShape) {
@@ -210,5 +197,29 @@ export function updateShape() {
       Math.max(0.05, leftStartScale.y - shrink),
       Math.max(0.05, leftStartScale.z - shrink),
     );
+  }
+}
+// Find one of our own shapes using its nodeID.
+export function getTrackedShape(
+  hitEntity: Entity | undefined,
+): Entity | undefined {
+  if (!hitEntity) return undefined;
+
+  return shapes.find((shape) => shape.nodeID === hitEntity.nodeID);
+}
+
+// Restore physics after a shape has been grabbed.
+export function restoreShapePhysics(shape: Entity) {
+  const shapeType = shapeTypes.get(shape);
+  if (!shapeType) return;
+
+  shape.changeType("Physics");
+
+  if (shapeType === "Sphere") {
+    shape.collider.createSphere(0.5);
+  } else if (shapeType === "Cube") {
+    shape.collider.createBox(Vector3.one);
+  } else if (shapeType === "Cone" && shape.mesh.nodeID) {
+    shape.collider.createFromMeshNode(shape.mesh.nodeID, "Convex");
   }
 }

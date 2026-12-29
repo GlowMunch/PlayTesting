@@ -1,6 +1,5 @@
 import { Controller } from "../Yuu API/Controller";
 import { registerStart } from "../Yuu API/RegisterStart";
-
 import {
   triggerPressed,
   triggerReleased,
@@ -8,12 +7,15 @@ import {
   leftTriggerReleased,
   updateShape,
 } from "./ShapeSystem";
-
+import { grabPressed, updateGrab, grabReleased } from "./GrabSystem";
 import { showMenu, hideMenu } from "./WristMenu";
 
 registerStart(start);
 
 function start() {
+  Controller.subscribe("rightGrip", "Pressed", grabPressed);
+  Controller.subscribe("rightGrip", "Update", updateGrab);
+  Controller.subscribe("rightGrip", "Released", grabReleased);
   Controller.subscribe("leftGrip", "Pressed", showMenu);
   Controller.subscribe("leftGrip", "Released", hideMenu);
 
