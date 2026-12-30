@@ -73,7 +73,7 @@ function createTitle() {
   const layer = wristMenu.createLayer("Title", false);
   const container = layer.containers[0];
 
-  container.position = new Vector2(0.5, 0.2);
+  container.position = new Vector2(0.5, 0.1);
   container.scale = new Vector2(0.9, 0.12);
   container.text = "SHAPE & COLOR SELECTOR";
 
@@ -89,7 +89,7 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
   const container = layer.containers[0];
   const shapeButtonWidth = 0.2;
 
-  container.position = new Vector2(horizontalPosition, 0.57);
+  container.position = new Vector2(horizontalPosition, 0.5);
   container.scale = new Vector2(shapeButtonWidth, (MENU_WIDTH * shapeButtonWidth) / MENU_HEIGHT);
   container.isContainerDrawn = true;
 
@@ -218,7 +218,7 @@ function updateMenu() {
 
   //Location of menu in relation to contoller
   const menuPosition = handPosition
-    .add(handUp.multiply(0.125))
+    .add(handUp.multiply(0.2))
     .add(handForward.multiply(0.025))
     .add(handRight.multiply(-0.05));
 
