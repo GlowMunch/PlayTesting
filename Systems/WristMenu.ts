@@ -74,7 +74,7 @@ function createTitle() {
   const container = layer.containers[0];
 
   container.position = new Vector2(0.5, 0.2);
-  container.scale = new Vector2(0.9, 0.2);
+  container.scale = new Vector2(0.9, 0.12);
   container.text = "SHAPE & COLOR SELECTOR";
 
   layer.redraw();
@@ -89,7 +89,7 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
   const container = layer.containers[0];
 
   container.position = new Vector2(horizontalPosition, 0.57);
-  container.scale = new Vector2(0.25, 0.48);
+  container.scale = new Vector2(0.25, 0.35);
   container.isContainerDrawn = true;
 
   // Remove the button text.
