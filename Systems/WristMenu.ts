@@ -87,9 +87,10 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
 
   const layer = wristMenu.createLayer(shape, false);
   const container = layer.containers[0];
+  const shapeButtonWidth = 0.2;
 
   container.position = new Vector2(horizontalPosition, 0.57);
-  container.scale = new Vector2(0.25, 0.35);
+  container.scale = new Vector2(shapeButtonWidth, (MENU_WIDTH * shapeButtonWidth) / MENU_HEIGHT);
   container.isContainerDrawn = true;
 
   // Remove the button text.
@@ -140,9 +141,10 @@ function createColorButton(color: ColorName, horizontalPosition: number) {
 
   const layer = wristMenu.createLayer(color, false);
   const container = layer.containers[0];
+  const colorButtonWidth = 0.15;
 
   container.position = new Vector2(horizontalPosition, 0.85);
-  container.scale = new Vector2(0.15, 0.25);
+  container.scale = new Vector2(colorButtonWidth, (MENU_WIDTH * colorButtonWidth) / MENU_HEIGHT);
   container.isContainerDrawn = true;
 
   container.customDrawFunctions.push((pos, element, style) => {
