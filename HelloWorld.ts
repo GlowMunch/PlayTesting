@@ -13,6 +13,7 @@ function start() {
   Press and hold rightTrigger to create(release) and enlage a shape.
   Press leftTrigger to shrink shape.
   Open menu(leftGrip) for shape selector :)
-  Grab(hold) exsisting objects using rightGrip`);
+  Grab(hold) exsisting objects using rightGrip.
+  Working on Wrist Menu sizing and fit.`);
 
 }
