@@ -5,24 +5,23 @@ import { Player } from "../Yuu API/Player";
 import { Events } from "../Yuu API/Events";
 import { registerStart } from "../Yuu API/RegisterStart";
 import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
-
+import { setSelectedColor, ColorName, getSelectedColor } from "./ColorSelection";
 import { Menu } from "../Yuu API/UI/Menu";
 import { DefaultMenuStyles } from "../Yuu API/UI/DefaultMenuStyles";
-
 import { setSelectedShape, ShapeType } from "./ShapeSelection";
 
 registerStart(start);
 
 let wristMenu: Menu | undefined;
 let menuIsVisible = false;
-
 let sphereLayer: ReturnType<Menu["createLayer"]>;
 let coneLayer: ReturnType<Menu["createLayer"]>;
 let cubeLayer: ReturnType<Menu["createLayer"]>;
 
-const MENU_WIDTH = 600;
-const MENU_HEIGHT = 300;
+const colorLayers = new Map<ColorName, ReturnType<Menu["createLayer"]>>();
 
+const MENU_WIDTH = 600;
+const MENU_HEIGHT = 400;
 const selectedTint = new Color(0.65, 0.85, 1, 1);
 
 function start() {
@@ -50,7 +49,17 @@ function start() {
   coneLayer.click.onClick = () => selectShape("Cone");
   cubeLayer.click.onClick = () => selectShape("Cube");
 
+  const colors: ColorName[] = ["Blue", "Red", "Green", "Yellow", "Purple"];
+
+  colors.forEach((color, index) => {
+    //0.1 is the starting position, index increases from 0 to 4, 0.2 is the spacing between each button.
+    const horizontalPosition = 0.1 + index * 0.2;
+    const layer = createColorButton(color, horizontalPosition);
+    layer.click.onClick = () => setSelectedColor(color);
+  });
+
   updateSelectedButton("Sphere");
+  updateSelectedColorButton("Blue");
 
   wristMenu.entity.visible.set(false);
   wristMenu.entity.collidable.set(false);
@@ -66,7 +75,7 @@ function createTitle() {
 
   container.position = new Vector2(0.5, 0.2);
   container.scale = new Vector2(0.9, 0.2);
-  container.text = "SHAPE SELECTOR";
+  container.text = "SHAPE & COLOR SELECTOR";
 
   layer.redraw();
 }
@@ -124,9 +133,64 @@ function createShapeButton(shape: ShapeType, horizontalPosition: number) {
   return layer;
 }
 
+function createColorButton(color: ColorName, horizontalPosition: number) {
+  if (!wristMenu) {
+    throw new Error("Wrist menu has not been initialized.");
+  }
+
+  const layer = wristMenu.createLayer(color, false);
+  const container = layer.containers[0];
+
+  container.position = new Vector2(horizontalPosition, 0.85);
+  container.scale = new Vector2(0.15, 0.25);
+  container.isContainerDrawn = true;
+
+  container.customDrawFunctions.push((pos, element, style) => {
+    element.draw.circle(pos, 25, getColorValue(color));
+  });
+
+  layer.click.isClickable = true;
+  layer.redraw();
+  colorLayers.set(color, layer);
+  return layer;
+}
+
+function getColorValue(color: ColorName): Color {
+   switch (color) {
+      case "Blue":
+        return Color.blue;
+
+      case "Red":
+        return Color.red;
+
+      case "Green":
+        return Color.green;
+
+      case "Yellow":
+        return Color.yellow;
+
+      case "Purple":
+        return Color.purple;
+
+      default:
+        return Color.blue;
+    }
+}
+
 function selectShape(shape: ShapeType) {
   setSelectedShape(shape);
   updateSelectedButton(shape);
+}
+
+function selectColor(color: ColorName) {
+  setSelectedColor(color);
+  updateSelectedColorButton(color);
+}
+
+function updateSelectedColorButton(color: ColorName) {
+  for (const[buttonColor, layer] of colorLayers) {
+    layer.tint.set(buttonColor === color ? selectedTint : Color.white);
+  }
 }
 
 function updateSelectedButton(shape: ShapeType) {

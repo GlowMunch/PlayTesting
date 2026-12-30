@@ -1,6 +1,7 @@
 import { Vector3 } from "../Yuu API/Basic Types/Vector3";
 import { Quaternion } from "../Yuu API/Basic Types/Quaternion";
 import { Color } from "../Yuu API/Basic Types/Color";
+import { getSelectedColorValue } from "./ColorSelection";
 import { Player } from "../Yuu API/Player";
 import { spawnPrimitive } from "../Yuu API/SpawnPrimitive";
 import { Entity } from "../Yuu API/Entity/Entity";
@@ -36,7 +37,7 @@ function spawnShape(): Entity {
       position,
       0.1,
       Quaternion.one,
-      Color.blue,
+      getSelectedColorValue(),
       1,
       "None",
       "Animated",
@@ -48,7 +49,7 @@ function spawnShape(): Entity {
       position,
       0.1,
       Quaternion.one,
-      Color.blue,
+      getSelectedColorValue(),
       1,
       "None",
       "Animated",
@@ -59,7 +60,7 @@ function spawnShape(): Entity {
       position,
       new Vector3(0.1, 0.1, 0.1),
       Quaternion.one,
-      Color.blue,
+      getSelectedColorValue(),
       1,
       false,
       "Animated",
