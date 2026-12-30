@@ -21,7 +21,7 @@ let cubeLayer: ReturnType<Menu["createLayer"]>;
 const colorLayers = new Map<ColorName, ReturnType<Menu["createLayer"]>>();
 
 const MENU_WIDTH = 600;
-const MENU_HEIGHT = 400;
+const MENU_HEIGHT = 500;
 const selectedTint = new Color(0.65, 0.85, 1, 1);
 
 function start() {
